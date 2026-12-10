@@ -354,3 +354,11 @@ The repository began SPEAR adoption with 14 passing tests. Initial team, party, 
   Acceptance: 1v1 keeps both original plates; 2v2 stages four and 3v3 stages six distinct positions; each side retains its own block data; the saved snapshot survives reuse; invalid occupied positions fail before entry.
   Evidence: ArenaDefinition.teamSpawn assigns configured positions by roster slot; ArenaTerrainService applies selected snapshot entries by footprint index before DuelService teleports participants.
   Validation: The baseline left sand/air at teammate slots and accepted overlapping slots (two failing assertions). Both TeamStartPlatesTest cases now pass. On disposable Paper 26.2, a two-sided fixture with a pressure plate and carpet produced four plates for 2v2, six for 3v3, then the original two for 1v1. Live multiplayer acceptance remains pending.
+
+- [x] **TDD-029** - Animate countdown, combat release and final team outcomes.
+  Tag: TDD
+  References: REQ-037; docs/implementation.md#duel-title-animations
+  Evidence: DuelService owns the countdown, respawn and final winner callbacks. The 26.2 server manifest specifies resource pack format 88.0. The existing server pack has a Nexo pack/assets directory.
+  Verification: Missing pack failed the initial test. All 64 glyphs and 150 Maven tests passed. Disposable Paper 26.2 with simulated recipients verified ordered frames for all four cue families, cancellation, fallback and deferred defeat. Visual client acceptance remains pending.
+
+- [x] **TDD-030** - Adopt the ZoneTitles artwork and play the defeat cue (REQ-037). Evidence in docs/verification.md and qa/hud/HudProbe.java.

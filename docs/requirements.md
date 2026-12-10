@@ -179,3 +179,13 @@ WHEN a 2v2 or 3v3 map loads THE SYSTEM SHALL give each occupied roster slot its 
 THE SYSTEM SHALL preserve the saved map and the original 1v1 layout.
 
 IF occupied team starting plates overlap or fall outside the usable map THEN THE SYSTEM SHALL cancel preparation before teleporting combatants and identify the invalid layout.
+
+### REQ-037 - Animated duel titles
+
+WHEN the opening countdown ticks or combat opens THE SYSTEM SHALL present the current cue without changing movement locks or fight timing.
+
+WHEN a duel has a winning team THE SYSTEM SHALL present victory to connected winners and defeat to connected opponents, deferring the result for a dead player until respawn.
+
+THE SYSTEM SHALL offer a namespaced bitmap animation pack and readable native titles for clients without the configured server pack.
+
+WHEN a losing participant receives their defeat title THE SYSTEM SHALL play two descending bass notes five ticks apart, including after respawn and with the native title fallback.
