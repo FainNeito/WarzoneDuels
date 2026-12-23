@@ -11,44 +11,54 @@ public record ArenaMapSnapshot(
     int footprintBlockCount,
     List<String> blockDataEntries
 ) {
-    public ArenaMapSnapshot withTeamPlates(List<FootprintBlock> footprint, List<List<FootprintBlock>> teams) {
+    private static final int PLATE_RADIUS = 1;
+
+    /** Copies each side's saved 3x3 starting plate, floor and surface, to every occupied position. */
+    public ArenaMapSnapshot withTeamPlates(List<FootprintBlock> footprint, List<FootprintBlock> primaries,
+                                           List<List<FootprintBlock>> teams) {
         if (teams.stream().allMatch(team -> team.size() <= 1)) {
             return this;
         }
-        var occupied = new HashSet<FootprintBlock>();
-        for (var team : teams) {
-            for (var feet : team) {
-                if (!occupied.add(feet) || !occupied.add(floorBelow(feet))) {
-                    throw new IllegalArgumentException("Starting plates overlap at " + feet);
-                }
-            }
-        }
-
         var indices = new HashMap<FootprintBlock, Integer>();
         for (int i = 0; i < footprint.size(); i++) {
-            var block = footprint.get(i);
-            if (occupied.contains(block)) {
-                indices.put(block, i);
-            }
+            indices.put(footprint.get(i), i);
         }
-        for (var block : occupied) {
-            if (!indices.containsKey(block)) {
-                throw new IllegalArgumentException("Starting plate outside the saved footprint at " + block);
-            }
-        }
+        var occupied = new HashSet<FootprintBlock>();
         var prepared = new ArrayList<>(blockDataEntries);
-        for (var team : teams) {
-            var primary = team.getFirst();
-            for (int slot = 1; slot < team.size(); slot++) {
-                var destination = team.get(slot);
-                prepared.set(indices.get(destination), blockDataEntries.get(indices.get(primary)));
-                prepared.set(indices.get(floorBelow(destination)), blockDataEntries.get(indices.get(floorBelow(primary))));
+        for (int side = 0; side < teams.size(); side++) {
+            var source = plate(primaries.get(side));
+            for (var feet : teams.get(side)) {
+                var destination = plate(feet);
+                for (int cell = 0; cell < destination.size(); cell++) {
+                    var block = destination.get(cell);
+                    if (!occupied.add(block)) {
+                        throw new IllegalArgumentException("Starting plates overlap at " + block);
+                    }
+                    // Read the saved entries, not the edited copy: a pair partly covers its own source.
+                    prepared.set(savedIndex(indices, block), blockDataEntries.get(savedIndex(indices, source.get(cell))));
+                }
             }
         }
         return new ArenaMapSnapshot(mapId, worldName, footprintBlockCount, List.copyOf(prepared));
     }
 
-    private static FootprintBlock floorBelow(FootprintBlock feet) {
-        return new FootprintBlock(feet.x(), feet.y() - 1, feet.z());
+    private static int savedIndex(HashMap<FootprintBlock, Integer> indices, FootprintBlock block) {
+        Integer index = indices.get(block);
+        if (index == null) {
+            throw new IllegalArgumentException("Starting plate outside the saved footprint at " + block);
+        }
+        return index;
+    }
+
+    private static List<FootprintBlock> plate(FootprintBlock feet) {
+        var cells = new ArrayList<FootprintBlock>();
+        for (int y = feet.y() - 1; y <= feet.y(); y++) {
+            for (int x = -PLATE_RADIUS; x <= PLATE_RADIUS; x++) {
+                for (int z = -PLATE_RADIUS; z <= PLATE_RADIUS; z++) {
+                    cells.add(new FootprintBlock(feet.x() + x, y, feet.z() + z));
+                }
+            }
+        }
+        return cells;
     }
 }

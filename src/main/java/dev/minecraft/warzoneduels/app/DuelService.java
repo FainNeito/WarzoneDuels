@@ -1943,11 +1943,11 @@ public final class DuelService {
         }
         int firstTeamIndex = participantIndex(activeDuel.teamOne(), playerId);
         if (firstTeamIndex >= 0) {
-            return arena.teamSpawn(0, firstTeamIndex);
+            return arena.teamSpawn(0, firstTeamIndex, activeDuel.teamOne().size());
         }
         int secondTeamIndex = participantIndex(activeDuel.teamTwo(), playerId);
         if (secondTeamIndex >= 0) {
-            return arena.teamSpawn(1, secondTeamIndex);
+            return arena.teamSpawn(1, secondTeamIndex, activeDuel.teamTwo().size());
         }
         return null;
     }
@@ -2183,7 +2183,8 @@ public final class DuelService {
 
         preparingDuel = stagedDuel;
         sendRaw(participants, ChatColor.YELLOW + "Preparing arena terrain...");
-        arenaTerrainService.loadSnapshot(selectedMap.id(), startingSlots, () -> {
+        List<FootprintBlock> primaryPlates = List.of(footprintBlock(arena.spawn1()), footprintBlock(arena.spawn2()));
+        arenaTerrainService.loadSnapshot(selectedMap.id(), primaryPlates, startingSlots, () -> {
             if (preparingDuel != stagedDuel) {
                 refundWagerIfHeld(stagedDuel);
                 return;
@@ -2227,6 +2228,10 @@ public final class DuelService {
         return true;
     }
 
+    private static FootprintBlock footprintBlock(Location location) {
+        return new FootprintBlock(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+    }
+
     private List<List<FootprintBlock>> startingPlateSlots(int teamSize) {
         if (teamSize == 1) {
             return List.of();
@@ -2235,12 +2240,12 @@ public final class DuelService {
         for (int side = 0; side < 2; side++) {
             List<FootprintBlock> slots = new ArrayList<>(teamSize);
             for (int slot = 0; slot < teamSize; slot++) {
-                Location spawn = arena.teamSpawn(side, slot);
+                Location spawn = arena.teamSpawn(side, slot, teamSize);
                 if (!arena.contains(spawn) || !arena.contains(spawn.clone().subtract(0, 1, 0))) {
                     throw new IllegalArgumentException("Starting plate outside arena for team " + (side + 1)
                         + ", slot " + (slot + 1) + ".");
                 }
-                slots.add(new FootprintBlock(spawn.getBlockX(), spawn.getBlockY(), spawn.getBlockZ()));
+                slots.add(footprintBlock(spawn));
             }
             teams.add(slots);
         }
@@ -2786,19 +2791,9 @@ public final class DuelService {
         Location pos2 = parseLocation(worldName, config.getString("arena.pos2", "10,70,10"));
         Location spawn1 = exactSpawn(parseLocation(worldName, config.getString("arena.spawn1", "2,65,2")), 180.0F);
         Location spawn2 = exactSpawn(parseLocation(worldName, config.getString("arena.spawn2", "8,65,8")), 0.0F);
-        List<Location> teamOneSpawns = List.of(
-            spawn1,
-            exactSpawn(parseLocation(worldName, config.getString("arena.team1-spawn2", offsetLocation(spawn1, 2D))), 180.0F),
-            exactSpawn(parseLocation(worldName, config.getString("arena.team1-spawn3", offsetLocation(spawn1, -2D))), 180.0F)
-        );
-        List<Location> teamTwoSpawns = List.of(
-            spawn2,
-            exactSpawn(parseLocation(worldName, config.getString("arena.team2-spawn2", offsetLocation(spawn2, 2D))), 0.0F),
-            exactSpawn(parseLocation(worldName, config.getString("arena.team2-spawn3", offsetLocation(spawn2, -2D))), 0.0F)
-        );
         Location spectator = parseLocation(worldName, config.getString("arena.spectator", "5,75,5"));
         Location exit = parseLocation(worldName, config.getString("arena.exit", "0,80,0"));
-        return new ArenaDefinition(worldName, pos1, pos2, teamOneSpawns, teamTwoSpawns, spectator, exit);
+        return new ArenaDefinition(worldName, pos1, pos2, spawn1, spawn2, spectator, exit);
     }
 
     private void cancelDuelTimeLimitTask() {
@@ -2813,10 +2808,6 @@ public final class DuelService {
             deathResolutionTask.cancel();
             deathResolutionTask = null;
         }
-    }
-
-    private String offsetLocation(Location base, double xOffset) {
-        return (base.getX() + xOffset) + "," + base.getY() + "," + base.getZ();
     }
 
     private Location exactSpawn(Location base, float yaw) {

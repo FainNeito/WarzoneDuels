@@ -63,7 +63,7 @@ WarzoneDuels existed before adoption. The original 14 tests and the first 12 tea
 
 ## Team starting plates
 
-For team matches, derive the plate at each additional occupied spawn from its own side of the selected terrain snapshot. Copy the floor tile and surface at the feet, including block-state data. Use the derived entries only for this restore so ordinary map resets and subsequent 1v1 matches use the saved original.
+For team matches, derive the plate at each additional occupied spawn from its own side of the selected terrain snapshot. Copy the 3x3 floor and surface around the feet, including block-state data, always reading the saved entries because a 2v2 pair overlaps its source. Positions come from the 1v1 spawns and match size; legacy per-slot keys are ignored. Use the derived entries only for this restore so ordinary map resets and subsequent 1v1 matches use the saved original.
 
 ## Duel title animations
 

@@ -1,0 +1,8 @@
+[ERROR]   found:    java.util.List<dev.minecraft.warzoneduels.domain.terrain.FootprintBlock>,java.util.List<dev.minecraft.warzoneduels.domain.terrain.FootprintBlock>,java.util.List<java.lang.Object>
+[ERROR]   found:    java.util.List<dev.minecraft.warzoneduels.domain.terrain.FootprintBlock>,java.util.List<dev.minecraft.warzoneduels.domain.terrain.FootprintBlock>,java.util.List<java.util.List<dev.minecraft.warzoneduels.domain.terrain.FootprintBlock>>
+[ERROR]   required: java.util.List<dev.minecraft.warzoneduels.domain.terrain.FootprintBlock>,java.util.List<java.util.List<dev.minecraft.warzoneduels.domain.terrain.FootprintBlock>>
+[ERROR]   symbol:   variable CountdownMovement
+[ERROR] src/test/java/dev/minecraft/warzoneduels/domain/ArenaTeamSpawnTest.java:[28,65] method teamSpawn in class dev.minecraft.warzoneduels.domain.ArenaDefinition cannot be applied to given types;
+[ERROR] src/test/java/dev/minecraft/warzoneduels/domain/ArenaTeamSpawnTest.java:[29,65] method teamSpawn in class dev.minecraft.warzoneduels.domain.ArenaDefinition cannot be applied to given types;
+[ERROR] src/test/java/dev/minecraft/warzoneduels/domain/ArenaTeamSpawnTest.java:[30,65] method teamSpawn in class dev.minecraft.warzoneduels.domain.ArenaDefinition cannot be applied to given types;
+[ERROR] src/test/java/dev/minecraft/warzoneduels/domain/ArenaTeamSpawnTest.java:[35,14] method teamSpawn in class dev.minecraft.warzoneduels.domain.ArenaDefinition cannot be applied to given types;

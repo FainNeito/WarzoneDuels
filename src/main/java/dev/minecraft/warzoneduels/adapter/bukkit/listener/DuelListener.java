@@ -1,6 +1,7 @@
 package dev.minecraft.warzoneduels.adapter.bukkit.listener;
 
 import dev.minecraft.warzoneduels.app.DuelService;
+import dev.minecraft.warzoneduels.domain.CountdownMovement;
 import dev.minecraft.warzoneduels.domain.DuelRuntimeState;
 import dev.minecraft.warzoneduels.util.SpearUtil;
 import io.papermc.paper.event.player.AsyncChatEvent;
@@ -771,7 +772,7 @@ public final class DuelListener implements Listener {
         }
         if (duelService.isDuelCountdownActive()) {
             Location from = event.getFrom();
-            if (from.getBlockX() != to.getBlockX() || from.getBlockY() != to.getBlockY() || from.getBlockZ() != to.getBlockZ()) {
+            if (!CountdownMovement.allows(from, to)) {
                 event.setTo(from);
             }
             return;

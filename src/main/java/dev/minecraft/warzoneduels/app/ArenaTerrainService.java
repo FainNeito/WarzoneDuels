@@ -337,10 +337,11 @@ public final class ArenaTerrainService {
     }
 
     public void loadSnapshot(String mapId, Runnable success, Consumer<String> failure) {
-        loadSnapshot(mapId, List.of(), success, failure);
+        loadSnapshot(mapId, List.of(), List.of(), success, failure);
     }
 
-    public void loadSnapshot(String mapId, List<List<FootprintBlock>> startingSlots,
+    public void loadSnapshot(String mapId, List<FootprintBlock> primaryPlates,
+                             List<List<FootprintBlock>> startingSlots,
                              Runnable success, Consumer<String> failure) {
         if (!beginOperation(OPERATION_RESTORE, mapId, failure)) {
             return;
@@ -349,7 +350,7 @@ public final class ArenaTerrainService {
             if (!validateSnapshot(snapshot, failure)) return;
             ArenaMapSnapshot forMatch;
             try {
-                forMatch = snapshot.withTeamPlates(arenaFootprint.orderedBlocks(), startingSlots);
+                forMatch = snapshot.withTeamPlates(arenaFootprint.orderedBlocks(), primaryPlates, startingSlots);
             } catch (IllegalArgumentException ex) {
                 failActiveOperation("Cannot prepare " + mapId + ": " + ex.getMessage(), failure);
                 return;

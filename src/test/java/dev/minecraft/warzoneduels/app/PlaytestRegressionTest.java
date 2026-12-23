@@ -22,8 +22,7 @@ class PlaytestRegressionTest {
         Field arena = DuelService.class.getDeclaredField("arena");
         arena.setAccessible(true);
         arena.set(service, new ArenaDefinition("world", location(-20), location(40),
-            List.of(location(1), location(2), location(3)),
-            List.of(location(11), location(12), location(13)), location(30), location(40)));
+            location(1), location(11), location(30), location(40)));
         return service;
     }
 
@@ -41,8 +40,10 @@ class PlaytestRegressionTest {
         ActiveDuel duel = duel();
         DuelService service = service(duel);
         for (int slot = 0; slot < 3; slot++) {
-            assertEquals(slot + 1D, service.spawnFor(duel.teamOne().participants().get(slot).playerId()).getX());
-            assertEquals(slot + 11D, service.spawnFor(duel.teamTwo().participants().get(slot).playerId()).getX());
+            assertEquals(new double[]{1, -3, 5}[slot],
+                service.spawnFor(duel.teamOne().participants().get(slot).playerId()).getX());
+            assertEquals(new double[]{11, 15, 7}[slot],
+                service.spawnFor(duel.teamTwo().participants().get(slot).playerId()).getX());
         }
         assertNull(service.spawnFor(UUID.randomUUID()));
     }

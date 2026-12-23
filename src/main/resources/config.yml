@@ -87,11 +87,8 @@ arena:
   spawn1: "-140.5,172,-299.5"
   spawn2: "-140.5,172,-339.5"
 
-  # Additional party-member positions. If omitted, deterministic +/-2 X offsets from spawn1/spawn2 are used.
-  team1-spawn2: "-138.5,172,-299.5"
-  team1-spawn3: "-142.5,172,-299.5"
-  team2-spawn2: "-138.5,172,-339.5"
-  team2-spawn3: "-142.5,172,-339.5"
+  # 2v2 and 3v3 positions are laid out from these two points; the older team1-spawn2 style keys are ignored.
+  # Build a 3x3 starting plate centred under each point in every saved map. The plugin copies it per player.
 
   # Center point for the controlled pseudo-spectator boundary.
   spectator: "-140,182,-319"

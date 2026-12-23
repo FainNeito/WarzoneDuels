@@ -134,7 +134,7 @@ Use six disposable test accounts so both 2v2 and 3v3 can be exercised.
 14. Enable crystals/anchors and explosive minecarts. For each explosive type, verify enemy damage works, teammate damage is cancelled, and a defeated enemy's spoils are assigned to the attributed opposing player or the documented surviving-opponent fallback.
 15. Kill the final living member of each team with the same explosion. Verify the result is a draw, no victor's-spoils entries are created, and both simultaneously defeated players receive their exact archived pre-duel loadouts after respawn. Repeat while restarting before one player respawns to verify the pending restore survives restart.
 
-The additional arena spawn keys are `arena.team1-spawn2`, `arena.team1-spawn3`, `arena.team2-spawn2`, and `arena.team2-spawn3`. If omitted, deterministic offsets from the legacy `spawn1` and `spawn2` positions are used; configure explicit safe positions before production use.
+2v2 and 3v3 positions are laid out from `arena.spawn1` and `arena.spawn2`; the older `arena.team1-spawn2` style keys are ignored. Every saved map needs a 3x3 starting plate centred under each of those two points.
 
 ## Optional duel duration
 

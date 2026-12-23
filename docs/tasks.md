@@ -370,3 +370,9 @@ The repository began SPEAR adoption with 14 passing tests. Initial team, party, 
   Evidence: DuelGui and DuelGuiListener each hardcoded slots 20, 22 and 24, so a fourth configured map was never shown.
   Validation: Red was a test compile failure (docs/evidence/christmas-map-red.log), not a reproduced menu failure. MapMenuLayoutTest passes 3/3, and Java 25 Maven clean verify passes 155 tests on each pinned Paper API (26.2 and 26.3). Pending: saving the winter_arena snapshot and in-game checks.
   Follow-up: map command completion now reads the configured maps (red: docs/evidence/map-completion-red.log); clean verify passes 156 tests on both pinned Paper APIs.
+
+- [x] **TDD-032** - Lay out whole starting plates by match size.
+  Tag: TDD
+  References: REQ-036; ArenaDefinition, ArenaMapSnapshot, CountdownMovement
+  Acceptance: 1v1 is unchanged; 2v2 uses a touching pair in place of the 1v1 plate; 3v3 adds two forward flanks; players settle on slab plates during the countdown.
+  Validation: Red was a test compile failure (docs/evidence/team-layouts-red.log). Java 25 clean verify passes on both pinned Paper APIs. In-game 1v1, 2v2 and 3v3 starts remain pending.
