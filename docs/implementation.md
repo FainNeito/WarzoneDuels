@@ -73,4 +73,4 @@ Use the approved ZoneTitles name and tag glyphs with EnthusiaPack combat, skull 
 
 ## Seasonal arena maps
 
-`MapMenuLayout` (domain) owns menu slots for both rendering and clicks, so a map cannot be drawn in one place and selected in another. The Christmas map is an ordinary `maps:` entry with `available: false`; the existing snapshot promotion unlocks it once its file exists. `tools/arena-skins/christmas_skin.py` derives that file offline from a saved snapshot. It adds no runtime behavior.
+`MapMenuLayout` (domain) owns menu slots for both rendering and clicks, so a map cannot be drawn in one place and selected in another. The Christmas map is an ordinary `maps:` entry with `available: false`; the existing snapshot promotion unlocks it once its file exists. The map is built in the world and captured with `/duel mapsave christmas`.

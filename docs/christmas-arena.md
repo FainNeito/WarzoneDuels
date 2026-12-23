@@ -31,13 +31,12 @@ If the arena moved with the new spawn, stop here. The footprint, spawns, spectat
 
 Existing servers keep their own `config.yml`, so copy the `maps.christmas` block from `src/main/resources/config.yml` into it. Leave the other maps as they are.
 
-```text
-python3 tools/arena-skins/christmas_skin.py flat_arena.wdmap.gz arena-footprint.yml christmas.wdmap.gz --preview preview.png
-```
+1. Back up the arena area and `plugins/WarzoneDuels/maps/`.
+2. Run `/duel reload`, then `/duel mapload flat_arena`.
+3. Paste the approved Christmas build at the arena, aligned so the pit centre is -141, -320 and the floor is Y 171. Check the starting plates.
+4. Run `/duel mapsave christmas`, `/duel mapload flat_arena`, then `/duel reload` to unlock it in the menu.
 
-`--floor-y` defaults to 171, one below the configured spawn height. The tool stops if most of that level is not open floor. Edit `PALETTE` to match spawn.
-
-Copy the result into `plugins/WarzoneDuels/maps/`, then run `/duel reload`. To decorate by hand: `/duel mapload christmas`, build inside the pit, `/duel mapsave christmas`, `/duel mapload flat_arena`.
+Only the pit switches with the map. Winter dressing outside it stays up during every map until it is removed, so keep the pre-paste backup for after the season.
 
 ## 4. Check in game
 

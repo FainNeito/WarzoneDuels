@@ -197,5 +197,3 @@ WHEN the map menu opens THE SYSTEM SHALL give every configured map, up to 21, it
 WHILE one to three maps are configured THE SYSTEM SHALL keep the original menu positions.
 
 WHILE the Christmas map has no saved snapshot THE SYSTEM SHALL show it as unavailable and keep every other map selectable.
-
-WHEN the Christmas snapshot is generated from a saved map THE SYSTEM SHALL change only open full-cube floor blocks, keep all starting plates, and leave existing snapshots unmodified.
