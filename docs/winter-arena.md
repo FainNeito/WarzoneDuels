@@ -33,7 +33,7 @@ Existing servers keep their own `config.yml`, so copy the `maps.winter_arena` bl
 
 1. Back up the arena area and `plugins/WarzoneDuels/maps/`.
 2. Run `/duel reload`, then `/duel mapload flat_arena`.
-3. Paste the approved Christmas build (`Duels_Arena_Christmas_draft8.litematic`, or a later approved draft) at the arena, aligned so the pit centre is -141, -320 and the floor is Y 171. Check the starting plates.
+3. Paste the approved Christmas build (`Duels_Arena_Christmas_draft8.litematic`, or a later approved draft) at the arena, aligned so the pit centre is -141, -320 and the floor is Y 171. Check the starting plates. Draft 8 has 263 `black_wool_slab` blocks in the trees outside the pit; they exist on Minecraft 26.3 but not 26.2, so a 26.2 server will leave them out.
 4. Run `/duel mapsave winter_arena`, `/duel mapload flat_arena`, then `/duel reload` to unlock it in the menu.
 
 Only the pit switches with the map. The recolored walls, seats and island stay up for every map until the original build is restored, so keep the pre-paste backup. The pit-edge pillars do switch: older maps bring back stone pillars unless seasonal copies are saved.

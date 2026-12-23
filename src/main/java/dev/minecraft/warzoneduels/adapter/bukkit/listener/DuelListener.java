@@ -781,9 +781,9 @@ public final class DuelListener implements Listener {
             return;
         }
         if (duelService.isDuelCountdownActive()) {
-            Location from = event.getFrom();
-            if (!CountdownMovement.allows(from, to)) {
-                event.setTo(from);
+            Location start = duelService.spawnFor(event.getPlayer().getUniqueId());
+            if (start != null && !CountdownMovement.isOnStart(start, to)) {
+                event.setTo(event.getFrom());
             }
             return;
         }

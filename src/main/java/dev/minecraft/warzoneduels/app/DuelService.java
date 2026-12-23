@@ -9,6 +9,7 @@ import dev.minecraft.warzoneduels.adapter.bukkit.persistence.RuntimeStateStore;
 import dev.minecraft.warzoneduels.adapter.bukkit.persistence.SpectatorSessionStore;
 import dev.minecraft.warzoneduels.adapter.bukkit.hud.DuelHud;
 import dev.minecraft.warzoneduels.adapter.bukkit.reset.ArenaResetService;
+import dev.minecraft.warzoneduels.domain.CountdownMovement;
 import dev.minecraft.warzoneduels.domain.ActiveDuel;
 import dev.minecraft.warzoneduels.domain.ArenaDefinition;
 import dev.minecraft.warzoneduels.domain.BuilderSession;
@@ -167,6 +168,7 @@ public final class DuelService {
     private BukkitTask requestExpiryTask;
     private BukkitTask disconnectMonitorTask;
     private BukkitTask countdownTask;
+    private BukkitTask countdownHoldTask;
     private BukkitTask duelTimeLimitTask;
     private BukkitTask deathResolutionTask;
     private BukkitTask queuedStartTask;
@@ -2719,6 +2721,10 @@ public final class DuelService {
             countdownTask.cancel();
             countdownTask = null;
         }
+        if (countdownHoldTask != null) {
+            countdownHoldTask.cancel();
+            countdownHoldTask = null;
+        }
     }
 
     private void startContainmentMonitor() {
@@ -3248,6 +3254,9 @@ public final class DuelService {
         String matchSize = size + "v" + size;
         String mapName = activeDuel.settings().getMapDisplayName();
         List<UUID> participantIds = participants.stream().map(Player::getUniqueId).toList();
+        // Very small steps fire no move event, so also check positions every tick.
+        countdownHoldTask = Bukkit.getScheduler().runTaskTimer(plugin,
+            () -> onlinePlayers(participantIds).forEach(this::holdOnStart), 1L, 1L);
         final int[] secondsLeft = {startCountdownSeconds};
         countdownTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             if (activeDuel == null) {
@@ -3272,6 +3281,17 @@ public final class DuelService {
             sendToParticipants("messages.duel-countdown", "{seconds}", String.valueOf(secondsLeft[0]));
             secondsLeft[0]--;
         }, 0L, 20L);
+    }
+
+    private void holdOnStart(Player player) {
+        Location start = duelCountdownActive ? spawnFor(player.getUniqueId()) : null;
+        if (start == null || player.isDead()) {
+            return;
+        }
+        Location back = CountdownMovement.returnPoint(start, player.getLocation());
+        if (back != null) {
+            teleportSafe(player, back);
+        }
     }
 
     /** Looks players up again, because someone who rejoined has a new player object. */

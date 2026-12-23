@@ -180,7 +180,7 @@ WHEN a 2v2 map loads THE SYSTEM SHALL replace the 1v1 plate on each side with tw
 
 WHEN a 3v3 map loads THE SYSTEM SHALL keep the 1v1 plate and add one 3x3 plate slightly forward on its left and right.
 
-WHILE the countdown is active THE SYSTEM SHALL let a player settle onto their plate and prevent them leaving its block.
+WHILE the countdown is active THE SYSTEM SHALL let a player settle onto their plate, and SHALL return them to it if any movement, however small, takes them off their assigned block.
 
 THE SYSTEM SHALL preserve the saved map and the original 1v1 layout.
 

@@ -1,0 +1,5 @@
+[ERROR]   symbol:   method isOnStart(org.bukkit.Location,org.bukkit.Location)
+[ERROR]   symbol:   method returnPoint(org.bukkit.Location,org.bukkit.Location)
+[ERROR] src/test/java/dev/minecraft/warzoneduels/domain/CountdownMovementTest.java:[16,37] cannot find symbol
+[ERROR] src/test/java/dev/minecraft/warzoneduels/domain/CountdownMovementTest.java:[17,37] cannot find symbol
+[ERROR] src/test/java/dev/minecraft/warzoneduels/domain/CountdownMovementTest.java:[18,38] cannot find symbol

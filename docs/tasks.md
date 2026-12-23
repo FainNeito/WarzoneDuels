@@ -404,3 +404,10 @@ The repository began SPEAR adoption with 14 passing tests. Initial team, party, 
   Acceptance: A failed or interrupted save leaves the old map loadable and no temporary file behind; a successful save replaces it.
   Evidence: ArenaMapSnapshotStore wrote straight over the saved file. Red: docs/evidence/map-save-red.log.
   Validation: See docs/verification.md, TDD-043.
+
+- [x] **TDD-044** - Hold players on their assigned block for the whole countdown.
+  Tag: TDD
+  References: REQ-036; CountdownMovement, DuelService.startCountdown
+  Acceptance: repeated small steps cannot add up to leaving the starting block; a drifted player returns to it keeping their view; settling onto a slab still works.
+  Evidence: Automated players drifted three blocks in ten seconds, because the guard compared with the previous position and tiny steps fire no move event.
+  Validation: Red was a test compile failure (docs/evidence/countdown-hold-red.log). Java 25 clean verify passes on both pinned Paper APIs. Automated player rerun pending.
