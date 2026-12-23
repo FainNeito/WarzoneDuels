@@ -5,10 +5,10 @@ import org.bukkit.Location;
 import org.bukkit.World;
 
 public final class ArenaDefinition {
-    // {x, z} from the 1v1 spawn for team one, which faces -Z. Plates are 3x3, so a 2v2 pair three apart touches.
+    // {x, z} from the 1v1 spawn for team one, which faces -Z. Plates are 3x3, so the 2v2 pair leaves a one-block gap.
     private static final int[][][] TEAM_LAYOUTS = {
         {{0, 0}},
-        {{-2, 0}, {1, 0}},
+        {{-2, 0}, {2, 0}},
         {{0, 0}, {-4, -2}, {4, -2}}
     };
 

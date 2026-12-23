@@ -39,6 +39,17 @@ public record ArenaMapSnapshot(
                 }
             }
         }
+        for (int side = 0; side < teams.size(); side++) {
+            var primary = primaries.get(side);
+            // The floor column beside the saved plate, on opposite sides so both teams match under rotation.
+            int floorX = primary.x() + (side == 0 ? PLATE_RADIUS + 1 : -PLATE_RADIUS - 1);
+            for (var block : plate(primary)) {
+                if (!occupied.contains(block)) {
+                    var floor = new FootprintBlock(floorX, block.y(), block.z());
+                    prepared.set(savedIndex(indices, block), blockDataEntries.get(savedIndex(indices, floor)));
+                }
+            }
+        }
         return new ArenaMapSnapshot(mapId, worldName, footprintBlockCount, List.copyOf(prepared));
     }
 

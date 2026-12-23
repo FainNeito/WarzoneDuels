@@ -18,7 +18,7 @@ final class TeamStartPlatesTest {
                     blocks.add(new FootprintBlock(x, y, z));
                     int side = Math.abs(z) <= 1 ? 0 : 1;
                     boolean plate = Math.abs(x) <= 1 && (side == 0 || Math.abs(z + 40) <= 1);
-                    data.add(plate ? cell(side, x, y, z + side * 40) : "bare " + y);
+                    data.add(plate ? cell(side, x, y, z + side * 40) : bare(x, y, z));
                 }
             }
         }
@@ -26,10 +26,18 @@ final class TeamStartPlatesTest {
     }
 
     @Test
-    void touchingPairReplacesTheSinglePlateWithTwoWholePlates() {
-        var teams = List.of(List.of(feet(-2, 0), feet(1, 0)), List.of(feet(2, -40), feet(-1, -40)));
+    void spacedPairReplacesTheSinglePlateAndFillsTheGapWithFloor() {
+        var teams = List.of(List.of(feet(-2, 0), feet(2, 0)), List.of(feet(2, -40), feet(-2, -40)));
         var prepared = map.withTeamPlates(blocks, primaries, teams);
         assertPlates(prepared, teams);
+        for (int z = -1; z <= 1; z++) {
+            for (int y = 63; y <= 64; y++) {
+                assertEquals(bare(2, y, z), entry(prepared, 0, y, z));
+                assertEquals(bare(-2, y, z - 40), entry(prepared, 0, y, z - 40));
+            }
+        }
+        // The saved map still holds the 1v1 plate for the next restore.
+        assertSame(map, map.withTeamPlates(blocks, primaries, List.of()));
         assertEquals(data, map.blockDataEntries());
     }
 
@@ -56,6 +64,10 @@ final class TeamStartPlatesTest {
     private void assertPlates(ArenaMapSnapshot prepared, List<List<FootprintBlock>> teams) {
         for (int i = 0; i < blocks.size(); i++) {
             var block = blocks.get(i);
+            boolean pair = teams.getFirst().size() == 2;
+            if (pair && block.x() == 0 && (Math.abs(block.z()) <= 1 || Math.abs(block.z() + 40) <= 1)) {
+                continue;
+            }
             String expected = data.get(i);
             for (int side = 0; side < 2; side++) {
                 for (var plate : teams.get(side)) {
@@ -68,6 +80,14 @@ final class TeamStartPlatesTest {
             }
             assertEquals(expected, prepared.blockDataEntries().get(i), block.toString());
         }
+    }
+
+    private String entry(ArenaMapSnapshot snapshot, int x, int y, int z) {
+        return snapshot.blockDataEntries().get(blocks.indexOf(new FootprintBlock(x, y, z)));
+    }
+
+    private static String bare(int x, int y, int z) {
+        return "bare " + x + "," + y + "," + z;
     }
 
     private static String cell(int side, int dx, int y, int dz) {

@@ -176,7 +176,7 @@ THE SYSTEM SHALL preserve existing statistics and earned advancements, exclude c
 
 WHEN a 2v2 or 3v3 map loads THE SYSTEM SHALL give each occupied roster slot its own starting plate matching the original 1v1 spawn on that side before teleporting the players.
 
-WHEN a 2v2 map loads THE SYSTEM SHALL replace the 1v1 plate on each side with two touching 3x3 plates, mirrored between teams.
+WHEN a 2v2 map loads THE SYSTEM SHALL replace the 1v1 plate on each side with two 3x3 plates centred on it, one block apart, and fill the gap with the surrounding floor.
 
 WHEN a 3v3 map loads THE SYSTEM SHALL keep the 1v1 plate and add one 3x3 plate slightly forward on its left and right.
 

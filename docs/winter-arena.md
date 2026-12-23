@@ -42,4 +42,4 @@ Only the pit switches with the map. The recolored walls, seats and island stay u
 
 - The map menu shows all maps, and each opens the rules for the map you clicked.
 - Run Winter Arena, then each other map. The pit must return to Flat Arena after every match.
-- Run 1v1, 2v2 and 3v3 on Winter Arena. Expect one plate per side, a touching pair, then the first plate with two slightly in front. Players should stand still on their plates through the countdown.
+- Run 1v1, 2v2 and 3v3 on Winter Arena. Expect one plate per side, a pair with a one-block floor gap, then the first plate with two slightly in front. Players should stand still on their plates through the countdown.

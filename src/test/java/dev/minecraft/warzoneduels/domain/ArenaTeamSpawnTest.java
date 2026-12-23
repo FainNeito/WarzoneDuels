@@ -17,8 +17,8 @@ class ArenaTeamSpawnTest {
     void eachMatchSizeUsesItsOwnLayoutMirroredBetweenTeams() {
         assertEquals(List.of("-141,-300"), blocks(0, 1));
         assertEquals(List.of("-141,-340"), blocks(1, 1));
-        assertEquals(List.of("-143,-300", "-140,-300"), blocks(0, 2));
-        assertEquals(List.of("-139,-340", "-142,-340"), blocks(1, 2));
+        assertEquals(List.of("-143,-300", "-139,-300"), blocks(0, 2));
+        assertEquals(List.of("-139,-340", "-143,-340"), blocks(1, 2));
         assertEquals(List.of("-141,-300", "-145,-302", "-137,-302"), blocks(0, 3));
         assertEquals(List.of("-141,-340", "-137,-338", "-145,-338"), blocks(1, 3));
     }

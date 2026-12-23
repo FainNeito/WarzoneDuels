@@ -374,5 +374,5 @@ The repository began SPEAR adoption with 14 passing tests. Initial team, party, 
 - [x] **TDD-032** - Lay out whole starting plates by match size.
   Tag: TDD
   References: REQ-036; ArenaDefinition, ArenaMapSnapshot, CountdownMovement
-  Acceptance: 1v1 is unchanged; 2v2 uses a touching pair in place of the 1v1 plate; 3v3 adds two forward flanks; players settle on slab plates during the countdown.
-  Validation: Red was a test compile failure (docs/evidence/team-layouts-red.log). Java 25 clean verify passes on both pinned Paper APIs. In-game 1v1, 2v2 and 3v3 starts remain pending.
+  Acceptance: 1v1 is unchanged; 2v2 uses a pair one block apart in place of the 1v1 plate, with the gap filled by floor; 3v3 adds two forward flanks; players settle on slab plates during the countdown.
+  Validation: Red was a test compile failure (docs/evidence/team-layouts-red.log); the later gap change has its own red run (docs/evidence/pair-gap-red.log). Java 25 clean verify passes on both pinned Paper APIs. In-game 1v1, 2v2 and 3v3 starts remain pending.

@@ -1,0 +1,6 @@
+[ERROR]   ArenaTeamSpawnTest.eachMatchSizeUsesItsOwnLayoutMirroredBetweenTeams:20 expected: <[-143,-300, -139,-300]> but was: <[-143,-300, -140,-300]>
+[ERROR]   TeamStartPlatesTest.spacedPairReplacesTheSinglePlateAndFillsTheGapWithFloor:35 expected: <bare 2,63,-1> but was: <team0 0,63,-1>
+[ERROR] dev.minecraft.warzoneduels.domain.ArenaTeamSpawnTest.eachMatchSizeUsesItsOwnLayoutMirroredBetweenTeams -- Time elapsed: 0.048 s <<< FAILURE!
+[ERROR] dev.minecraft.warzoneduels.domain.terrain.TeamStartPlatesTest.spacedPairReplacesTheSinglePlateAndFillsTheGapWithFloor -- Time elapsed: 0.005 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <[-143,-300, -139,-300]> but was: <[-143,-300, -140,-300]>
+org.opentest4j.AssertionFailedError: expected: <bare 2,63,-1> but was: <team0 0,63,-1>
