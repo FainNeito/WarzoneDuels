@@ -369,3 +369,17 @@ The repository began SPEAR adoption with 14 passing tests. Initial team, party, 
   Acceptance: Every cue has sixteen distinct frames and a sound timeline matching its schedule; replacing or stopping a cue cancels both; native titles keep the sounds; chat uses the theme palette and red error tags; untouched 1.0.5 messages take the new wording while edited ones stay.
   Evidence: EnthusiaTips theme.yml holds the production message palette; EnthusiaKOTH lang/en_US.yml holds the tag and error pattern and its victory sound sequence; EnthusiaZoneTitles config.yml holds the sound timeline approach; existing DuelHud, DuelService and tools/hud/generate.py.
   Validation: See docs/verification.md, TDD-040. Client acceptance remains pending.
+
+- [x] **TDD-041** - Improve match state integrity.
+  Tag: TDD
+  References: REQ-043
+  Acceptance: Items, wagers and movement state stay consistent through every match outcome; unreadable data files are kept.
+  Evidence: Failing tests were recorded before the change. The detailed evidence is held privately by the maintainers.
+  Validation: See docs/verification.md, TDD-041.
+
+- [x] **TDD-042** - Record evidence for harder duel milestones.
+  Tag: TDD
+  References: REQ-044
+  Acceptance: Kill wins record team size, outnumbered, quick and flawless feats plus distinct opponents and maps; forfeits and matches resumed after a restart earn no such credit; old stats files load unchanged.
+  Evidence: MatchFeats and DuelFeat are framework-free; DuelFeatYaml writes the counters EnthusiaTags reads. Red: docs/evidence/duel-feats-red.log.
+  Validation: See docs/verification.md, TDD-042.

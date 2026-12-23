@@ -24,6 +24,7 @@ import dev.minecraft.warzoneduels.domain.DuelRuntimeState;
 import dev.minecraft.warzoneduels.domain.DuelSettings;
 import dev.minecraft.warzoneduels.domain.ExplosiveCombatPolicy;
 import dev.minecraft.warzoneduels.domain.LoadoutSnapshot;
+import dev.minecraft.warzoneduels.domain.MatchFeats;
 import dev.minecraft.warzoneduels.domain.MatchParticipant;
 import dev.minecraft.warzoneduels.domain.MatchTeam;
 import dev.minecraft.warzoneduels.domain.TeamOutcomePolicy;
@@ -117,6 +118,8 @@ public final class DuelService {
     private final Map<BlockKey, Long> allowedArenaItemSpawnLocations = new ConcurrentHashMap<>();
     private final Set<UUID> respawnToSpawn = ConcurrentHashMap.newKeySet();
     private final Set<UUID> eliminatedParticipantIds = ConcurrentHashMap.newKeySet();
+    /** Replaced per match, so a match resumed after a restart starts without evidence. */
+    private MatchFeats matchFeats = new MatchFeats();
     private final Set<UUID> recoveryTeleportIds = ConcurrentHashMap.newKeySet();
     private final Set<UUID> activeParticipantIndex = ConcurrentHashMap.newKeySet();
     private final Map<UUID, LoadoutSnapshot> disconnectSnapshots = new ConcurrentHashMap<>();
@@ -507,8 +510,8 @@ public final class DuelService {
             sendMessage(sender, "messages.no-arena");
             return true;
         }
-        if (activeDuel != null || pendingRequest != null || challengeService.activeChallengeCount() > 0
-            || queuedDuelStart != null) {
+        if (activeDuel != null || preparingDuel != null || pendingRequest != null
+            || challengeService.activeChallengeCount() > 0 || queuedDuelStart != null) {
             sendMessage(sender, "messages.duel-already-running");
             return true;
         }
@@ -558,7 +561,7 @@ public final class DuelService {
             return;
         }
         if (pendingRequest != null || challengeService.activeChallengeCount() > 0
-            || activeDuel != null || queuedDuelStart != null) {
+            || activeDuel != null || preparingDuel != null || queuedDuelStart != null) {
             sendMessage(requester, "messages.duel-already-running");
             return;
         }
@@ -1170,6 +1173,9 @@ public final class DuelService {
                 clearPendingRequest();
             }
         }
+        if (preparingDuel != null && preparingDuel.contains(player.getUniqueId())) {
+            cancelPreparingDuel(player.getName() + " left, so the duel was canceled.", player);
+        }
         if (activeDuel == null) {
             return;
         }
@@ -1227,6 +1233,11 @@ public final class DuelService {
             }
             return;
         }
+        if (duelCountdownActive) {
+            applyCountdownLock(player);
+        } else {
+            clearCountdownLock(player);
+        }
         participant.setDisconnectDeadlineEpochMs(null);
         disconnectSnapshots.remove(player.getUniqueId());
         clearExternalCombatState(player);
@@ -1276,12 +1287,19 @@ public final class DuelService {
             return;
         }
         UUID killerId = attributedKillerId(dead.playerId(), killer);
-        pendingDeaths.put(dead.playerId(), new PendingDeath(dead, killerId, List.copyOf(drops)));
+        pendingDeaths.put(dead.playerId(), new PendingDeath(dead, killerId, List.copyOf(drops), loadoutArchiveStore.capture(player)));
         respawnToSpawn.add(dead.playerId());
         activeParticipantIndex.remove(dead.playerId());
         runtimeStateStore.queueActiveDuelSave(activeDuel, eliminatedParticipantIds);
         if (deathResolutionTask == null) {
             deathResolutionTask = Bukkit.getScheduler().runTask(plugin, this::resolvePendingDeaths);
+        }
+    }
+
+    /** Final damage a player took, including any soaked up by absorption hearts. */
+    public void recordDamageTaken(UUID playerId, double damage) {
+        if (damage > 0 && activeDuel != null && !duelCountdownActive && !duelEnding && isInActiveDuel(playerId)) {
+            matchFeats.hurt(playerId);
         }
     }
 
@@ -1304,6 +1322,10 @@ public final class DuelService {
         }
         TeamEliminationOutcome outcome = TeamMatchPolicy.eliminationOutcome(activeDuel, eliminatedParticipantIds);
         if (outcome == TeamEliminationOutcome.DRAW) {
+            if (eliminatedParticipantIds.size() > pendingDeaths.size()) {
+                pendingDeaths.values().forEach(death -> loadoutArchiveStore.replaceLatest(
+                    death.participant().playerId(), death.participant().name(), death.carried()));
+            }
             pendingDeaths.keySet().forEach(restoreLoadoutAfterRespawn::add);
             runtimeStateStore.savePendingLoadoutRestoreIds(restoreLoadoutAfterRespawn);
             for (UUID playerId : pendingDeaths.keySet()) {
@@ -1322,6 +1344,7 @@ public final class DuelService {
         List<MatchParticipant> resolvedDeaths = pendingDeaths.values().stream().map(PendingDeath::participant).toList();
         pendingDeaths.clear();
         if (outcome == TeamEliminationOutcome.CONTINUE) {
+            matchFeats.eliminated(activeDuel, eliminatedParticipantIds);
             for (MatchParticipant participant : resolvedDeaths) {
                 sendToParticipants("messages.player-eliminated", PLAYER_PLACEHOLDER, participant.name());
             }
@@ -1356,6 +1379,7 @@ public final class DuelService {
         LoadoutSnapshot snapshot = loadoutArchiveStore.loadLatestPreDuel(player.getUniqueId());
         if (snapshot != null && player.isOnline()) {
             loadoutArchiveStore.apply(player, snapshot);
+            loadoutArchiveStore.applyEnderChest(player);
             restoreLoadoutAfterRespawn.remove(player.getUniqueId());
             runtimeStateStore.clearPendingLoadoutRestoreId(player.getUniqueId());
         }
@@ -1975,13 +1999,15 @@ public final class DuelService {
         FileConfiguration config = plugin.getConfig();
         config.set("arena.world", location.getWorld() == null ? "world" : location.getWorld().getName());
         String value = location.getBlockX() + "," + location.getBlockY() + "," + location.getBlockZ();
+        // Players stand here, so keep the middle of the block instead of its corner.
+        String standing = (location.getBlockX() + 0.5D) + "," + location.getBlockY() + "," + (location.getBlockZ() + 0.5D);
         switch (key) {
             case "setpos1" -> config.set("arena.pos1", value);
             case "setpos2" -> config.set("arena.pos2", value);
-            case "setspawn1" -> config.set("arena.spawn1", value);
-            case "setspawn2" -> config.set("arena.spawn2", value);
-            case "setspectator" -> config.set("arena.spectator", value);
-            case "setexit" -> config.set("arena.exit", value);
+            case "setspawn1" -> config.set("arena.spawn1", standing);
+            case "setspawn2" -> config.set("arena.spawn2", standing);
+            case "setspectator" -> config.set("arena.spectator", standing);
+            case "setexit" -> config.set("arena.exit", standing);
             default -> {
                 return;
             }
@@ -2037,6 +2063,7 @@ public final class DuelService {
             Player player = Bukkit.getPlayer(playerId);
             if (player != null && player.isOnline()) {
                 clearExternalCombatState(player);
+                clearCountdownLock(player);
                 teleportToAssignedSpawn(player);
                 sendMessage(player, "messages.duel-resumed");
             }
@@ -2170,10 +2197,6 @@ public final class DuelService {
             sendRaw(participants, prefix + ChatColor.RED + ex.getMessage());
             return false;
         }
-        for (Player participant : participants) {
-            loadoutArchiveStore.saveLatestPreDuel(participant, loadoutArchiveStore.capture(participant));
-        }
-
         if (preparedSettings.getWager() > NO_WAGER
             && !holdWager(stagedDuel, participants.get(0), participants.get(1), preparedSettings.getWager())) {
             sendRaw(participants, prefix + ChatColor.RED + "A participant cannot afford this wager.");
@@ -2185,15 +2208,23 @@ public final class DuelService {
         arenaTerrainService.loadSnapshot(selectedMap.id(), startingSlots, () -> {
             if (preparingDuel != stagedDuel) {
                 refundWagerIfHeld(stagedDuel);
+                restoreDefaultTerrain();
+                return;
+            }
+            if (participants.stream().anyMatch(player -> !player.isOnline() || player.isDead())) {
+                cancelPreparingDuel("A participant wasn't ready, so the duel was canceled.", null);
+                restoreDefaultTerrain();
                 return;
             }
             if (rejectCooldown(firstTeam, secondTeam, participants)) {
                 preparingDuel = null;
                 refundWagerIfHeld(stagedDuel);
+                restoreDefaultTerrain();
                 return;
             }
             preparingDuel = null;
             activeDuel = stagedDuel;
+            matchFeats = new MatchFeats();
             duelEnding = false;
             queuedDuelStart = null;
             rebuildParticipantIndex();
@@ -2201,6 +2232,7 @@ public final class DuelService {
             arenaMapService.prepareArenaForMatch(arena, activeDuel.settings());
             for (Player participant : participants) {
                 clearExternalCombatState(participant);
+                loadoutArchiveStore.saveLatestPreDuel(participant, loadoutArchiveStore.capture(participant));
                 prepareCombatant(participant);
                 teleportToAssignedSpawn(participant);
             }
@@ -2224,6 +2256,27 @@ public final class DuelService {
             arenaTerrainService.ensureDefaultSnapshotLoaded(logMessage -> plugin.getLogger().warning(logMessage));
         });
         return true;
+    }
+
+    private void restoreDefaultTerrain() {
+        String defaultMapId = arenaMapService.defaultMapId();
+        if (arenaTerrainService.hasSnapshot(defaultMapId)) {
+            arenaTerrainService.loadSnapshot(defaultMapId, () -> {
+            }, message -> plugin.getLogger().warning(message));
+        }
+    }
+
+    /** Ends a match whose arena is still loading. The terrain callback then puts the default arena back. */
+    private void cancelPreparingDuel(String reason, Player leaving) {
+        ActiveDuel canceled = preparingDuel;
+        preparingDuel = null;
+        refundWagerIfHeld(canceled);
+        for (MatchParticipant participant : canceled.participants()) {
+            Player online = Bukkit.getPlayer(participant.playerId());
+            if (online != null && !online.equals(leaving)) {
+                sendMessageRaw(online, ChatColor.RED + reason);
+            }
+        }
     }
 
     private List<List<FootprintBlock>> startingPlateSlots(int teamSize) {
@@ -2274,9 +2327,7 @@ public final class DuelService {
         cancelDisconnectMonitorTask();
 
         if (winnerId != null) {
-            if (onlineWinner != null) {
-                payoutWager(onlineWinner);
-            }
+            payoutWager(winnerId);
             if (broadcastOutcome) {
                 String wagerText = finishedDuel.settings().getWager() > NO_WAGER ? " for $" + formatAmount(finishedDuel.settings().getWager()) : "";
                 broadcast("messages.duel-end", "{winner}", winnerAnnouncement(finishedDuel, winnerId, winnerName), "{wager}", wagerText);
@@ -2307,7 +2358,7 @@ public final class DuelService {
                     }
                 }
             }
-            statsService.recordMatchResult(finishedDuel, winnerId, reason);
+            statsService.recordMatchResult(finishedDuel, winnerId, reason, matchFeats);
         }
         runtimeStateStore.clearRuntime();
 
@@ -2610,6 +2661,7 @@ public final class DuelService {
             sendToParticipants("messages.disconnect-loss", PLAYER_PLACEHOLDER, expired.name());
             Optional<MatchTeam> winningTeam = TeamMatchPolicy.winningTeam(activeDuel, eliminatedParticipantIds);
             if (winningTeam.isEmpty()) {
+                matchFeats.eliminated(activeDuel, eliminatedParticipantIds);
                 runtimeStateStore.queueActiveDuelSave(activeDuel, eliminatedParticipantIds);
                 return;
             }
@@ -2729,12 +2781,12 @@ public final class DuelService {
         return true;
     }
 
-    private void payoutWager(Player winner) {
+    private void payoutWager(UUID winnerId) {
         if (activeDuel == null || !activeDuel.isWagerHeld()) {
             return;
         }
         if (activeDuel.getWagerPot() > NO_WAGER) {
-            economyPort.deposit(winner, activeDuel.getWagerPot());
+            economyPort.deposit(winnerId, activeDuel.getWagerPot());
         }
         activeDuel.setWagerHeld(false);
         activeDuel.setWagerPot(0D);
@@ -3195,6 +3247,7 @@ public final class DuelService {
         if (startCountdownSeconds <= 0) {
             duelCountdownActive = false;
             participants.forEach(hud::fight);
+            matchFeats.begin(System.currentTimeMillis());
             startDuelTimeLimit();
             return;
         }
@@ -3203,6 +3256,7 @@ public final class DuelService {
         int size = activeDuel.teamOne().size();
         String matchSize = size + "v" + size;
         String mapName = activeDuel.settings().getMapDisplayName();
+        List<UUID> participantIds = participants.stream().map(Player::getUniqueId).toList();
         final int[] secondsLeft = {startCountdownSeconds};
         countdownTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             if (activeDuel == null) {
@@ -3211,21 +3265,27 @@ public final class DuelService {
             }
             if (secondsLeft[0] <= 0) {
                 duelCountdownActive = false;
-                for (Player participant : participants) {
+                for (Player participant : onlinePlayers(participantIds)) {
                     clearCountdownLock(participant);
                     hud.fight(participant);
                 }
                 sendToParticipants("messages.duel-released");
+                matchFeats.begin(System.currentTimeMillis());
                 startDuelTimeLimit();
                 cancelCountdownTask();
                 return;
             }
-            for (Player participant : participants) {
+            for (Player participant : onlinePlayers(participantIds)) {
                 hud.countdown(participant, secondsLeft[0], matchSize, mapName);
             }
             sendToParticipants("messages.duel-countdown", "{seconds}", String.valueOf(secondsLeft[0]));
             secondsLeft[0]--;
         }, 0L, 20L);
+    }
+
+    /** Looks players up again, because someone who rejoined has a new player object. */
+    private List<Player> onlinePlayers(List<UUID> playerIds) {
+        return playerIds.stream().map(Bukkit::getPlayer).filter(java.util.Objects::nonNull).toList();
     }
 
     private void startDuelTimeLimit() {
@@ -3300,7 +3360,7 @@ public final class DuelService {
         }
     }
 
-    private record PendingDeath(MatchParticipant participant, UUID killerId, List<ItemStack> drops) {
+    private record PendingDeath(MatchParticipant participant, UUID killerId, List<ItemStack> drops, LoadoutSnapshot carried) {
     }
 
     public boolean consumePendingForcedDeath(UUID playerId) {

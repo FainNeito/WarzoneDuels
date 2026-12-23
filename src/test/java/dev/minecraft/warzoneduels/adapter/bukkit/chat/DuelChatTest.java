@@ -59,4 +59,11 @@ class DuelChatTest {
             assertEquals(before, after, key);
         }
     }
+
+    @Test
+    void repeatedTagsAreShownOnce() {
+        String plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+            .serialize(DuelChat.themedSection("§6[Duel]§r §6[Duel]§r §cNo."));
+        org.junit.jupiter.api.Assertions.assertEquals("[Duel] No.", plain);
+    }
 }

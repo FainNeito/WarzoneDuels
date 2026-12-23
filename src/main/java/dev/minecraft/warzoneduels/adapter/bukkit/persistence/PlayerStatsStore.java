@@ -38,7 +38,7 @@ public final class PlayerStatsStore {
 
     public Map<UUID, PlayerDuelStats> load() {
         Map<UUID, PlayerDuelStats> stats = new HashMap<>();
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration yaml = YamlFiles.load(file, plugin.getLogger()::severe);
         ConfigurationSection section = yaml.getConfigurationSection("players");
         if (section == null) {
             return stats;
@@ -69,6 +69,7 @@ public final class PlayerStatsStore {
             playerStats.setCustomRulesWins(playerSection.getInt("advancements.custom-rules-wins", 0));
             playerStats.setRestrictedMobilityWins(playerSection.getInt("advancements.restricted-mobility-wins", 0));
             playerStats.setLowHealthWins(playerSection.getInt("advancements.low-health-wins", 0));
+            DuelFeatYaml.read(playerSection, playerStats);
             stats.put(playerId, playerStats);
         }
         return stats;
@@ -116,7 +117,8 @@ public final class PlayerStatsStore {
                 playerStats.mutualDraws(),
                 playerStats.customRulesWins(),
                 playerStats.restrictedMobilityWins(),
-                playerStats.lowHealthWins()
+                playerStats.lowHealthWins(),
+                DuelFeatYaml.Snapshot.of(playerStats)
             ))
             .toList();
     }
@@ -140,6 +142,7 @@ public final class PlayerStatsStore {
             playerSection.set("advancements.custom-rules-wins", playerStats.customRulesWins());
             playerSection.set("advancements.restricted-mobility-wins", playerStats.restrictedMobilityWins());
             playerSection.set("advancements.low-health-wins", playerStats.lowHealthWins());
+            DuelFeatYaml.write(playerSection, playerStats.feats());
         }
         saveAtomic(yaml);
     }
@@ -179,7 +182,8 @@ public final class PlayerStatsStore {
         int mutualDraws,
         int customRulesWins,
         int restrictedMobilityWins,
-        int lowHealthWins
+        int lowHealthWins,
+        DuelFeatYaml.Snapshot feats
     ) {
     }
 }

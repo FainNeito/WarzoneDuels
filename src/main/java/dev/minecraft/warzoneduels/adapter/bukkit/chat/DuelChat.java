@@ -19,6 +19,7 @@ public final class DuelChat {
         Map.entry('a', "#b6d7a8"), Map.entry('c', "#ff8f82"));
     private static final Pattern CODE = Pattern.compile("§([4678abcefr])");
     private static final Pattern TAG = Pattern.compile("^§6(\\[[^]]+])(?:§r)? (?=(§c)?)");
+    private static final Pattern REPEATED_TAG = Pattern.compile("^(§6\\[[^]]+](?:§r)? )\\1");
     private static final LegacyComponentSerializer SERIALIZER =
         LegacyComponentSerializer.builder().character('§').hexColors().build();
 
@@ -32,7 +33,11 @@ public final class DuelChat {
 
     /** Formats text whose ampersand codes were already translated. */
     public static Component themedSection(String message) {
-        String text = TAG.matcher(message).replaceFirst(match -> (match.group(2) == null ? "§6" : "§4") + match.group(1) + " ");
+        String single = message;
+        while (REPEATED_TAG.matcher(single).find()) {
+            single = REPEATED_TAG.matcher(single).replaceFirst("$1");
+        }
+        String text = TAG.matcher(single).replaceFirst(match -> (match.group(2) == null ? "§6" : "§4") + match.group(1) + " ");
         if (!text.startsWith("§")) {
             text = "§f" + text;
         }
