@@ -57,3 +57,5 @@ TDD-040 (REQ-037, REQ-042): The new tests first failed because DuelCue and DuelC
 TDD-041 (REQ-043): Failing tests were recorded before the change; the detailed evidence is held privately. 170 Java tests pass on both pinned Paper APIs, with seven Node tooling tests and EARS. Disposable-server checks pass. Client appearance is pending.
 
 TDD-042 (REQ-044): Eight new tests failed first, then 178 Java tests passed on both pinned Paper APIs. On disposable Paper 26.2, automated players confirmed the counters in 1v1 and 2v2 matches (6 of 6 checks) and also confirmed cooldown messages, party blocks, the time-limit draw and terrain reset (8 of 8). A 3v3 counter was only checked by unit test.
+
+TDD-043 (REQ-045): The failed-save test failed first (docs/evidence/map-save-red.log): the old map could no longer be read. After the change all Java tests pass on both pinned Paper APIs, with the Node tooling tests and EARS. Automated players also completed a 3v3 match, which confirmed the 3v3 counter left open in TDD-042.

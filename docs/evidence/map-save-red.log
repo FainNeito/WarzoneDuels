@@ -1,0 +1,11 @@
+[ERROR] Tests run: 2, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.142 s <<< FAILURE! -- in dev.minecraft.warzoneduels.adapter.bukkit.persistence.ArenaMapSnapshotStoreTest
+[ERROR] dev.minecraft.warzoneduels.adapter.bukkit.persistence.ArenaMapSnapshotStoreTest.aFailedSaveKeepsTheOldMap -- Time elapsed: 0.101 s <<< ERROR!
+[ERROR] Errors: 
+[ERROR]   ArenaMapSnapshotStoreTest.aFailedSaveKeepsTheOldMap:32->loaded:24 ? Completion java.lang.IllegalStateException: Failed to load map snapshot winter: null
+[ERROR] Tests run: 2, Failures: 0, Errors: 1, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.2:test (default-test) on project WarzoneDuels: 
+[ERROR] 
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:

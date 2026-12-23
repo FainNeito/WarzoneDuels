@@ -223,3 +223,7 @@ WHEN a 1v1 duel ends by a kill and the winner took no damage since combat opened
 IF the server restarted during a match THEN THE SYSTEM SHALL withhold quick, flawless and outnumbered credit for that match.
 
 THE SYSTEM SHALL keep these records across restarts and SHALL leave existing statistics unchanged.
+
+### REQ-045 - Safe arena map saves
+
+IF saving an arena map fails or is interrupted THEN THE SYSTEM SHALL keep the previously saved version of that map usable.

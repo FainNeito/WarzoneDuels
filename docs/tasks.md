@@ -383,3 +383,10 @@ The repository began SPEAR adoption with 14 passing tests. Initial team, party, 
   Acceptance: Kill wins record team size, outnumbered, quick and flawless feats plus distinct opponents and maps; forfeits and matches resumed after a restart earn no such credit; old stats files load unchanged.
   Evidence: MatchFeats and DuelFeat are framework-free; DuelFeatYaml writes the counters EnthusiaTags reads. Red: docs/evidence/duel-feats-red.log.
   Validation: See docs/verification.md, TDD-042.
+
+- [x] **TDD-043** - Keep the previous arena map when a save fails.
+  Tag: TDD
+  References: REQ-045
+  Acceptance: A failed or interrupted save leaves the old map loadable and no temporary file behind; a successful save replaces it.
+  Evidence: ArenaMapSnapshotStore wrote straight over the saved file. Red: docs/evidence/map-save-red.log.
+  Validation: See docs/verification.md, TDD-043.
