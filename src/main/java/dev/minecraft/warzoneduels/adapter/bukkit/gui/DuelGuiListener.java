@@ -4,6 +4,7 @@ import dev.minecraft.warzoneduels.app.DuelService;
 import dev.minecraft.warzoneduels.domain.BuilderSession;
 import dev.minecraft.warzoneduels.domain.DuelMapOption;
 import dev.minecraft.warzoneduels.domain.DuelSettings;
+import dev.minecraft.warzoneduels.domain.MapMenuLayout;
 import dev.minecraft.warzoneduels.permission.PermissionPolicy;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -150,12 +151,9 @@ public final class DuelGuiListener implements Listener {
 
     private void handleMap(int slot, Player player, DuelSettings settings) {
         List<DuelMapOption> options = duelService.mapOptions();
-        int[] mapSlots = {20, 22, 24};
-        for (int i = 0; i < Math.min(options.size(), mapSlots.length); i++) {
-            if (slot != mapSlots[i]) {
-                continue;
-            }
-            DuelMapOption option = options.get(i);
+        int mapIndex = MapMenuLayout.indexAt(slot, options.size());
+        if (mapIndex >= 0) {
+            DuelMapOption option = options.get(mapIndex);
             if (!option.available()) {
                 return;
             }

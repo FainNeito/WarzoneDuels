@@ -278,6 +278,19 @@ maps:
     paste-air: false
     availability-note: "GUI-ready placeholder. Terrain pasting/reset is not wired yet."
 
+  # Stays locked in the menu until maps/christmas.wdmap.gz exists. See docs/christmas-arena.md.
+  christmas:
+    display-name: "Christmas Arena"
+    description: "The classic arena dressed for Christmas at spawn."
+    icon: "SPRUCE_SAPLING"
+    available: false
+    supports-place-only: true
+    supports-block-breaking: false
+    supports-protected-explosives: true
+    schematic-file: ""
+    paste-air: false
+    availability-note: "Seasonal map. Same layout and rules as Flat Arena."
+
 # Permit selected duel TNT carts on arena rails inside a WorldGuard region that explicitly allows TNT.
 worldguard:
   allow-duel-tnt-carts: false

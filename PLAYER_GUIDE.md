@@ -88,6 +88,7 @@ The live configuration defines:
 - **Flat Arena** — the default classic flat colosseum floor;
 - **Forest** — configured as a terrain-oriented option;
 - **Desert** — configured as a terrain-oriented option.
+- **Christmas Arena** — the flat arena with a holiday floor; locked until its snapshot is saved.
 
 A configured option is not enough by itself: the duel startup path also requires a saved server-side terrain snapshot for the selected map. The production `config.yml` still labels Forest and Desert as future/placeholder terrain entries, so **Flat Arena is the only map that should be treated as confirmed public-ready from repository/config evidence alone**. Forest/Desert should not be advertised on the wiki until their saved production snapshots are independently confirmed.
 

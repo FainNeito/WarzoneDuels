@@ -2,6 +2,7 @@ package dev.minecraft.warzoneduels.adapter.bukkit.gui;
 
 import dev.minecraft.warzoneduels.domain.DuelMapOption;
 import dev.minecraft.warzoneduels.domain.DuelSettings;
+import dev.minecraft.warzoneduels.domain.MapMenuLayout;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -16,7 +17,6 @@ import java.util.List;
 import java.util.Locale;
 
 public final class DuelGui {
-    private static final int[] MAP_SLOTS = {20, 22, 24};
     private static final String STATUS_ALLOWED = "Allowed";
     private static final String STATUS_BLOCKED = "Blocked";
     private static final String LABEL_BACK = "Back";
@@ -45,9 +45,9 @@ public final class DuelGui {
             ChatColor.GRAY + "Pick the terrain first.",
             ChatColor.GRAY + "The next rules will adapt to this map."
         ));
-        for (int i = 0; i < Math.min(options.size(), MAP_SLOTS.length); i++) {
-            DuelMapOption option = options.get(i);
-            inv.setItem(MAP_SLOTS[i], mapItem(option));
+        List<Integer> mapSlots = MapMenuLayout.slots(options.size());
+        for (int i = 0; i < mapSlots.size(); i++) {
+            inv.setItem(mapSlots.get(i), mapItem(options.get(i)));
         }
         inv.setItem(40, item(Material.BARRIER, ChatColor.RED + "Cancel"));
         return inv;

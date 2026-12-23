@@ -362,3 +362,10 @@ The repository began SPEAR adoption with 14 passing tests. Initial team, party, 
   Verification: Missing pack failed the initial test. All 64 glyphs and 150 Maven tests passed. Disposable Paper 26.2 with simulated recipients verified ordered frames for all four cue families, cancellation, fallback and deferred defeat. Visual client acceptance remains pending.
 
 - [x] **TDD-030** - Adopt the ZoneTitles artwork and play the defeat cue (REQ-037). Evidence in docs/verification.md and qa/hud/HudProbe.java.
+
+- [ ] **TDD-031** - Show every configured map and add the Christmas arena.
+  Tag: TDD
+  References: REQ-038; docs/implementation.md#seasonal-arena-maps
+  Acceptance: a fourth map is visible and selectable; three-map menus are unchanged; Christmas stays locked without a snapshot; the generator changes open floor only.
+  Evidence: DuelGui and DuelGuiListener each hardcoded slots 20, 22 and 24, so a fourth configured map was never shown.
+  Validation: Red was a test compile failure (docs/evidence/christmas-map-red.log), not a reproduced menu failure. MapMenuLayoutTest passes 3/3 and the generator tests pass 4/4 on Java 21 and Python alone. Pending: full Java 25 Maven verify, generation from the real flat_arena snapshot, and in-game checks.

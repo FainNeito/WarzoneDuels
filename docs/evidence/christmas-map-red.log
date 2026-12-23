@@ -1,0 +1,51 @@
+src/test/java/dev/minecraft/warzoneduels/domain/MapMenuLayoutTest.java:11: error: cannot find symbol
+        assertEquals(List.of(20, 22, 24), MapMenuLayout.slots(3));
+                                          ^
+  symbol:   variable MapMenuLayout
+  location: class MapMenuLayoutTest
+src/test/java/dev/minecraft/warzoneduels/domain/MapMenuLayoutTest.java:12: error: cannot find symbol
+        assertEquals(List.of(20), MapMenuLayout.slots(1));
+                                  ^
+  symbol:   variable MapMenuLayout
+  location: class MapMenuLayoutTest
+src/test/java/dev/minecraft/warzoneduels/domain/MapMenuLayoutTest.java:17: error: cannot find symbol
+        for (int count = 0; count <= MapMenuLayout.MAX_MAPS; count++) {
+                                     ^
+  symbol:   variable MapMenuLayout
+  location: class MapMenuLayoutTest
+src/test/java/dev/minecraft/warzoneduels/domain/MapMenuLayoutTest.java:18: error: cannot find symbol
+            List<Integer> slots = MapMenuLayout.slots(count);
+                                  ^
+  symbol:   variable MapMenuLayout
+  location: class MapMenuLayoutTest
+src/test/java/dev/minecraft/warzoneduels/domain/MapMenuLayoutTest.java:24: error: cannot find symbol
+                assertEquals(index, MapMenuLayout.indexAt(slot, count));
+                                    ^
+  symbol:   variable MapMenuLayout
+  location: class MapMenuLayoutTest
+src/test/java/dev/minecraft/warzoneduels/domain/MapMenuLayoutTest.java:26: error: cannot find symbol
+            assertEquals(-1, MapMenuLayout.indexAt(4, count));
+                             ^
+  symbol:   variable MapMenuLayout
+  location: class MapMenuLayoutTest
+src/test/java/dev/minecraft/warzoneduels/domain/MapMenuLayoutTest.java:27: error: cannot find symbol
+            assertEquals(-1, MapMenuLayout.indexAt(40, count));
+                             ^
+  symbol:   variable MapMenuLayout
+  location: class MapMenuLayoutTest
+src/test/java/dev/minecraft/warzoneduels/domain/MapMenuLayoutTest.java:33: error: cannot find symbol
+        assertEquals(MapMenuLayout.MAX_MAPS, MapMenuLayout.slots(MapMenuLayout.MAX_MAPS + 5).size());
+                     ^
+  symbol:   variable MapMenuLayout
+  location: class MapMenuLayoutTest
+src/test/java/dev/minecraft/warzoneduels/domain/MapMenuLayoutTest.java:33: error: cannot find symbol
+        assertEquals(MapMenuLayout.MAX_MAPS, MapMenuLayout.slots(MapMenuLayout.MAX_MAPS + 5).size());
+                                                                 ^
+  symbol:   variable MapMenuLayout
+  location: class MapMenuLayoutTest
+src/test/java/dev/minecraft/warzoneduels/domain/MapMenuLayoutTest.java:33: error: cannot find symbol
+        assertEquals(MapMenuLayout.MAX_MAPS, MapMenuLayout.slots(MapMenuLayout.MAX_MAPS + 5).size());
+                                             ^
+  symbol:   variable MapMenuLayout
+  location: class MapMenuLayoutTest
+10 errors

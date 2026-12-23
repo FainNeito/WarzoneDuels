@@ -189,3 +189,13 @@ WHEN a duel has a winning team THE SYSTEM SHALL present victory to connected win
 THE SYSTEM SHALL offer a namespaced bitmap animation pack and readable native titles for clients without the configured server pack.
 
 WHEN a losing participant receives their defeat title THE SYSTEM SHALL play two descending bass notes five ticks apart, including after respawn and with the native title fallback.
+
+### REQ-038 - Seasonal arena maps
+
+WHEN the map menu opens THE SYSTEM SHALL give every configured map, up to 21, its own slot and select that same map when its slot is clicked.
+
+WHILE one to three maps are configured THE SYSTEM SHALL keep the original menu positions.
+
+WHILE the Christmas map has no saved snapshot THE SYSTEM SHALL show it as unavailable and keep every other map selectable.
+
+WHEN the Christmas snapshot is generated from a saved map THE SYSTEM SHALL change only open full-cube floor blocks, keep all starting plates, and leave existing snapshots unmodified.

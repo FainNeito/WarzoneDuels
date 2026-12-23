@@ -70,3 +70,7 @@ For team matches, derive the plate at each additional occupied spawn from its ow
 Drive bitmap font frames from the existing duel lifecycle. Use native titles when the pack integration is off or the player has not loaded a server pack. A new cue replaces the previous animation for that player. Keep presentation independent of match resolution and arena reset.
 
 Use the approved ZoneTitles name and tag glyphs with EnthusiaPack combat, skull and trophy icons. Play defeat audio when the recipient receives their result. Track the second bass note independently of bitmap animation so native titles and deferred results use the same timing.
+
+## Seasonal arena maps
+
+`MapMenuLayout` (domain) owns menu slots for both rendering and clicks, so a map cannot be drawn in one place and selected in another. The Christmas map is an ordinary `maps:` entry with `available: false`; the existing snapshot promotion unlocks it once its file exists. `tools/arena-skins/christmas_skin.py` derives that file offline from a saved snapshot. It adds no runtime behavior.
