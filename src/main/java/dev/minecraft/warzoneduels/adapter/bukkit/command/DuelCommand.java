@@ -1,5 +1,6 @@
 package dev.minecraft.warzoneduels.adapter.bukkit.command;
 
+import dev.minecraft.warzoneduels.adapter.bukkit.chat.DuelChat;
 import dev.minecraft.warzoneduels.adapter.bukkit.spoils.SpoilsGuiFactory;
 import dev.minecraft.warzoneduels.adapter.bukkit.gui.DuelGui;
 import dev.minecraft.warzoneduels.app.DuelBlockService;
@@ -181,7 +182,7 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
 
     private void handleModeCommand(CommandSender sender, String[] args) {
         if (!sender.hasPermission(PermissionPolicy.ADMIN_MODES)) {
-            sender.sendMessage(ChatColor.RED + "You do not have permission.");
+            DuelChat.send(sender, ChatColor.RED + "You do not have permission.");
             return;
         }
         if (args.length == 1) {
@@ -196,14 +197,14 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
         };
         String action = args.length == 2 ? "status" : args[2].toLowerCase(Locale.ROOT);
         if (teamSize == 0 || args.length > 3 || !List.of("enable", "disable", "status").contains(action)) {
-            sender.sendMessage(ChatColor.YELLOW + "Usage: /duel mode <2v2|3v3> <enable|disable|status>");
+            DuelChat.send(sender, ChatColor.YELLOW + "Usage: /duel mode <2v2|3v3> <enable|disable|status>");
             return;
         }
         if (!"status".equals(action)) {
             try {
                 duelService.setDuelModeEnabled(teamSize, "enable".equals(action));
             } catch (java.io.IOException ex) {
-                sender.sendMessage(ChatColor.RED + "Could not save duel modes. The previous setting was retained.");
+                DuelChat.send(sender, ChatColor.RED + "Could not save duel modes. The previous setting was retained.");
                 return;
             }
         }
@@ -211,7 +212,7 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendModeStatus(CommandSender sender, int teamSize) {
-        sender.sendMessage(ChatColor.YELLOW + "Duel mode " + teamSize + "v" + teamSize + ": "
+        DuelChat.send(sender, ChatColor.YELLOW + "Duel mode " + teamSize + "v" + teamSize + ": "
             + (duelService.isDuelModeEnabled(teamSize) ? ChatColor.GREEN + "enabled" : ChatColor.RED + "disabled"));
     }
 
@@ -271,7 +272,7 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
         boolean activeWatcher = duelService.isActiveWatcher(player.getUniqueId());
         List<String> visible = PermissionPolicy.visibleRootSuggestions(player::hasPermission, activeWatcher);
         String challenge = player.hasPermission(PermissionPolicy.CHALLENGE) ? "player|" : "";
-        player.sendMessage(ChatColor.YELLOW + "Usage: /duel <" + challenge + String.join("|", visible) + ">");
+        duelService.sendMessageRaw(player, ChatColor.YELLOW + "Usage: /duel <" + challenge + String.join("|", visible) + ">");
     }
 
     private void handlePartyCommand(Player player, String[] args) {
@@ -290,7 +291,7 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
                 default -> sendPartyUsage(player);
             }
         } catch (IllegalArgumentException | IllegalStateException ex) {
-            player.sendMessage(ChatColor.RED + ex.getMessage());
+            duelService.sendMessageRaw(player, ChatColor.RED + ex.getMessage());
         }
     }
 
@@ -298,11 +299,11 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
     private void changeDuelBlock(Player player, boolean block, String[] args) {
         DuelBlockService blocks = duelService.blockService();
         if (args.length < TWO_ARGUMENTS) {
-            player.sendMessage(ChatColor.RED + "Usage: /duel " + (block ? "block" : "unblock") + " <player>");
+            duelService.sendMessageRaw(player, ChatColor.RED + "Usage: /duel " + (block ? "block" : "unblock") + " <player>");
             return;
         }
         if (blocks == null) {
-            player.sendMessage(ChatColor.RED + "Duel blocks are not available.");
+            duelService.sendMessageRaw(player, ChatColor.RED + "Duel blocks are not available.");
             return;
         }
         org.bukkit.OfflinePlayer target = player.getServer().getPlayerExact(args[1]);
@@ -310,26 +311,26 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
             target = player.getServer().getOfflinePlayerIfCached(args[1]);
         }
         if (target == null) {
-            player.sendMessage(ChatColor.RED + "No player named " + args[1] + " has joined this server.");
+            duelService.sendMessageRaw(player, ChatColor.RED + "No player named " + args[1] + " has joined this server.");
             return;
         }
         if (target.getUniqueId().equals(player.getUniqueId())) {
-            player.sendMessage(ChatColor.RED + "You cannot block yourself.");
+            duelService.sendMessageRaw(player, ChatColor.RED + "You cannot block yourself.");
             return;
         }
         String name = target.getName() == null ? args[1] : target.getName();
         switch (blocks.set(player.getUniqueId(), target.getUniqueId(), block)) {
-            case CHANGED -> player.sendMessage(ChatColor.GREEN + (block
+            case CHANGED -> duelService.sendMessageRaw(player, ChatColor.GREEN + (block
                 ? "Blocked duel challenges and party invites with " + name + "."
                 : "Unblocked duel challenges and party invites with " + name + "."));
-            case UNCHANGED -> player.sendMessage(ChatColor.YELLOW + name + (block ? " is already blocked." : " is not blocked."));
-            case FAILED -> player.sendMessage(ChatColor.RED + "Duel blocks could not be saved. Please try again later.");
+            case UNCHANGED -> duelService.sendMessageRaw(player, ChatColor.YELLOW + name + (block ? " is already blocked." : " is not blocked."));
+            case FAILED -> duelService.sendMessageRaw(player, ChatColor.RED + "Duel blocks could not be saved. Please try again later.");
         }
     }
 
     private void listDuelBlocks(Player player) {
         List<String> names = blockedNames(player);
-        player.sendMessage(names.isEmpty()
+        duelService.sendMessageRaw(player, names.isEmpty()
             ? ChatColor.YELLOW + "You have not blocked anyone from duels."
             : ChatColor.YELLOW + "Duel blocks: " + ChatColor.WHITE + String.join(", ", names));
     }
@@ -347,12 +348,12 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
 
     private void createParty(Player player) {
         partyService.createParty(player.getUniqueId(), player.getName());
-        player.sendMessage(ChatColor.GREEN + "Created a Duel Party. You are the leader.");
+        duelService.sendMessageRaw(player, ChatColor.GREEN + "Created a Duel Party. You are the leader.");
     }
 
     private void inviteToParty(Player player, String[] args) {
         if (args.length < 3) {
-            player.sendMessage(ChatColor.RED + "Usage: /duel party invite <player>");
+            duelService.sendMessageRaw(player, ChatColor.RED + "Usage: /duel party invite <player>");
             return;
         }
         Player target = player.getServer().getPlayer(args[2]);
@@ -364,8 +365,8 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
             return;
         }
         partyService.invite(player.getUniqueId(), target.getUniqueId(), target.getName(), System.currentTimeMillis());
-        player.sendMessage(ChatColor.GREEN + "Invited " + target.getName() + " to your Duel Party.");
-        target.sendMessage(ChatColor.GOLD + player.getName() + " invited you to a Duel Party. "
+        duelService.sendMessageRaw(player, ChatColor.GREEN + "Invited " + target.getName() + " to your Duel Party.");
+        duelService.sendMessageRaw(target, ChatColor.GOLD + player.getName() + " invited you to a Duel Party. "
             + ChatColor.YELLOW + "Use /duel party accept " + player.getName() + " to join.");
     }
 
@@ -382,7 +383,7 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
     private void declinePartyInvite(Player player, String[] args) {
         DuelParty party = requireInvitingParty(player, args, "decline");
         partyService.declineInvite(player.getUniqueId(), party.id());
-        player.sendMessage(ChatColor.YELLOW + "Declined the Duel Party invitation from " + leaderName(party) + ".");
+        duelService.sendMessageRaw(player, ChatColor.YELLOW + "Declined the Duel Party invitation from " + leaderName(party) + ".");
     }
 
     private DuelParty requireInvitingParty(Player player, String[] args, String operation) {
@@ -400,15 +401,15 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
     private void showParty(Player player) {
         Optional<DuelParty> current = partyService.partyOf(player.getUniqueId());
         if (current.isEmpty()) {
-            player.sendMessage(ChatColor.YELLOW + "You are not in a Duel Party. Use /duel party create to start one.");
+            duelService.sendMessageRaw(player, ChatColor.YELLOW + "You are not in a Duel Party. Use /duel party create to start one.");
             return;
         }
         DuelParty party = current.get();
-        player.sendMessage(ChatColor.GOLD + "Duel Party (" + party.size() + "/3)"
+        duelService.sendMessageRaw(player, ChatColor.GOLD + "Duel Party (" + party.size() + "/3)"
             + (party.isRosterLocked() ? ChatColor.RED + " [ROSTER LOCKED]" : ""));
         for (DuelParty.DuelPartyMember member : party.members()) {
             String suffix = member.playerId().equals(party.leaderId()) ? ChatColor.GOLD + " [Leader]" : "";
-            player.sendMessage(ChatColor.YELLOW + "- " + member.name() + suffix);
+            DuelChat.send(player, ChatColor.YELLOW + "- " + member.name() + suffix);
         }
     }
 
@@ -420,17 +421,17 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
         if (leaderLeaving) {
             notifyParty(party, ChatColor.YELLOW + "The Duel Party was disbanded because its leader left.");
         } else {
-            player.sendMessage(ChatColor.YELLOW + "You left your Duel Party.");
+            duelService.sendMessageRaw(player, ChatColor.YELLOW + "You left your Duel Party.");
         }
     }
 
     private void kickPartyMember(Player player, String[] args) {
         UUID memberId = requirePartyMember(player, args, "kick");
         partyService.kickMember(player.getUniqueId(), memberId);
-        player.sendMessage(ChatColor.YELLOW + "Removed that player from your Duel Party.");
+        duelService.sendMessageRaw(player, ChatColor.YELLOW + "Removed that player from your Duel Party.");
         Player removed = player.getServer().getPlayer(memberId);
         if (removed != null) {
-            removed.sendMessage(ChatColor.RED + "You were removed from the Duel Party.");
+            duelService.sendMessageRaw(removed, ChatColor.RED + "You were removed from the Duel Party.");
         }
     }
 
@@ -462,7 +463,7 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
         for (UUID memberId : memberIds) {
             Player member = player.getServer().getPlayer(memberId);
             if (member != null) {
-                member.sendMessage(ChatColor.RED + "The Duel Party was disbanded.");
+                duelService.sendMessageRaw(member, ChatColor.RED + "The Duel Party was disbanded.");
             }
         }
     }
@@ -489,13 +490,13 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
         for (DuelParty.DuelPartyMember member : party.members()) {
             Player online = org.bukkit.Bukkit.getPlayer(member.playerId());
             if (online != null) {
-                online.sendMessage(message);
+                duelService.sendMessageRaw(online, message);
             }
         }
     }
 
     private void sendPartyUsage(Player player) {
-        player.sendMessage(ChatColor.YELLOW + "Usage: /duel party <" + String.join("|", PARTY_OPERATIONS) + "> [player]");
+        duelService.sendMessageRaw(player, ChatColor.YELLOW + "Usage: /duel party <" + String.join("|", PARTY_OPERATIONS) + "> [player]");
     }
 
     private void addPartyCompletions(Player player, List<String> result, String[] args) {
@@ -539,7 +540,7 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
 
     private void handleRestoreLoadout(Player player, String[] args) {
         if (args.length < TWO_ARGUMENTS) {
-            player.sendMessage(ChatColor.RED + "Usage: /duel restoreloadout <player>");
+            duelService.sendMessageRaw(player, ChatColor.RED + "Usage: /duel restoreloadout <player>");
             return;
         }
         Player target = player.getServer().getPlayer(args[1]);
@@ -552,7 +553,7 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
 
     private void handleMapSave(Player player, String[] args) {
         if (args.length < TWO_ARGUMENTS) {
-            player.sendMessage(ChatColor.RED + "Usage: /duel mapsave <mapId>");
+            duelService.sendMessageRaw(player, ChatColor.RED + "Usage: /duel mapsave <mapId>");
             return;
         }
         duelService.saveMapSnapshot(player, args[1]);
@@ -560,7 +561,7 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
 
     private void handleMapLoad(Player player, String[] args) {
         if (args.length < TWO_ARGUMENTS) {
-            player.sendMessage(ChatColor.RED + "Usage: /duel mapload <mapId>");
+            duelService.sendMessageRaw(player, ChatColor.RED + "Usage: /duel mapload <mapId>");
             return;
         }
         duelService.loadMapSnapshot(player, args[1]);
@@ -573,11 +574,11 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
     private void handleArenaLocation(Player player, String subcommand, String[] args) {
         Location location = parseLocationArgument(player, args);
         if (location == null) {
-            player.sendMessage(ChatColor.RED + "Invalid coordinates.");
+            duelService.sendMessageRaw(player, ChatColor.RED + "Invalid coordinates.");
             return;
         }
         duelService.updateArenaLocation(player, subcommand, location);
-        player.sendMessage(ChatColor.GREEN + "Updated " + subcommand + " to " + formatLocation(location));
+        duelService.sendMessageRaw(player, ChatColor.GREEN + "Updated " + subcommand + " to " + formatLocation(location));
     }
 
     private Location parseLocationArgument(Player player, String[] args) {
@@ -639,7 +640,7 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
 
     private void handleRecoverWatcher(Player player, String[] args) {
         if (args.length < TWO_ARGUMENTS) {
-            player.sendMessage(ChatColor.RED + "Usage: /duel recoverwatcher <player>");
+            duelService.sendMessageRaw(player, ChatColor.RED + "Usage: /duel recoverwatcher <player>");
             return;
         }
         Player target = player.getServer().getPlayer(args[1]);

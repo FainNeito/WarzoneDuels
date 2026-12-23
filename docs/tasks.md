@@ -362,3 +362,10 @@ The repository began SPEAR adoption with 14 passing tests. Initial team, party, 
   Verification: Missing pack failed the initial test. All 64 glyphs and 150 Maven tests passed. Disposable Paper 26.2 with simulated recipients verified ordered frames for all four cue families, cancellation, fallback and deferred defeat. Visual client acceptance remains pending.
 
 - [x] **TDD-030** - Adopt the ZoneTitles artwork and play the defeat cue (REQ-037). Evidence in docs/verification.md and qa/hud/HudProbe.java.
+
+- [x] **TDD-040** - Rebuild the duel titles and restyle chat for Enthusia.
+  Tag: TDD
+  References: REQ-037, REQ-042; docs/implementation.md#duel-title-animations
+  Acceptance: Every cue has sixteen distinct frames and a sound timeline matching its schedule; replacing or stopping a cue cancels both; native titles keep the sounds; chat uses the theme palette and red error tags; untouched 1.0.5 messages take the new wording while edited ones stay.
+  Evidence: EnthusiaTips theme.yml holds the production message palette; EnthusiaKOTH lang/en_US.yml holds the tag and error pattern and its victory sound sequence; EnthusiaZoneTitles config.yml holds the sound timeline approach; existing DuelHud, DuelService and tools/hud/generate.py.
+  Validation: See docs/verification.md, TDD-040. Client acceptance remains pending.

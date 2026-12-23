@@ -1,5 +1,6 @@
 package dev.minecraft.warzoneduels.adapter.bukkit.spoils;
 
+import dev.minecraft.warzoneduels.adapter.bukkit.chat.DuelChat;
 import dev.minecraft.warzoneduels.app.SpoilsService;
 import dev.minecraft.warzoneduels.domain.spoils.SpoilsEntry;
 import dev.minecraft.warzoneduels.permission.PermissionMessages;
@@ -121,7 +122,7 @@ public final class SpoilsGuiListener implements Listener {
         if (slot == SLOT_DETAIL_CLAIM_ALL) {
             int claimed = spoilsService.claimAll(player, holder.entryId());
             if (claimed <= 0) {
-                player.sendMessage(ChatColor.RED + "No items were claimed.");
+                DuelChat.send(player, ChatColor.GOLD + "[Duel] " + ChatColor.RED + "No items were claimed.");
             }
             reopenAfterClaim(player, holder.entryId(), page);
             return;

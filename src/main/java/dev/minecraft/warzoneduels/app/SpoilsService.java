@@ -1,5 +1,6 @@
 package dev.minecraft.warzoneduels.app;
 
+import dev.minecraft.warzoneduels.adapter.bukkit.chat.DuelChat;
 import dev.minecraft.warzoneduels.WarzoneDuelsPlugin;
 import dev.minecraft.warzoneduels.adapter.bukkit.persistence.SpoilsStore;
 import dev.minecraft.warzoneduels.domain.LoadoutSnapshot;
@@ -303,10 +304,10 @@ public final class SpoilsService {
     }
 
     private void sendPlayerMessage(Player player, String message) {
-        player.sendMessage(prefix + ChatColor.translateAlternateColorCodes('&', message));
+        DuelChat.send(player, prefix + ChatColor.translateAlternateColorCodes('&', message));
     }
 
     private void sendSenderMessage(CommandSender sender, String message) {
-        sender.sendMessage(prefix + ChatColor.translateAlternateColorCodes('&', message));
+        DuelChat.send(sender, prefix + ChatColor.translateAlternateColorCodes('&', message));
     }
 }
