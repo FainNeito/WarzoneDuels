@@ -9,8 +9,11 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -23,10 +26,14 @@ public final class ArenaMapSnapshotStore {
     private static final int FORMAT_VERSION = 1;
     private static final String FILE_EXTENSION = ".wdmap.gz";
 
-    private final WarzoneDuelsPlugin plugin;
+    private final File dataFolder;
 
     public ArenaMapSnapshotStore(WarzoneDuelsPlugin plugin) {
-        this.plugin = plugin;
+        this(plugin.getDataFolder());
+    }
+
+    ArenaMapSnapshotStore(File dataFolder) {
+        this.dataFolder = dataFolder;
     }
 
     public CompletableFuture<Void> saveAsync(ArenaMapSnapshot snapshot, String mapsDirectory, Executor executor) {
@@ -47,7 +54,27 @@ public final class ArenaMapSnapshotStore {
         if (parent != null && !parent.exists() && !parent.mkdirs()) {
             throw new IllegalStateException("Failed to create map snapshot directory: " + parent.getAbsolutePath());
         }
-        try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(new FileOutputStream(file))))) {
+        // Written beside the old map and swapped in only when complete, so a crash cannot destroy it.
+        Path temporary = file.toPath().resolveSibling(file.getName() + ".tmp");
+        try {
+            write(snapshot, temporary);
+            try {
+                Files.move(temporary, file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                Files.move(temporary, file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException ex) {
+            try {
+                Files.deleteIfExists(temporary);
+            } catch (IOException cleanupFailure) {
+                ex.addSuppressed(cleanupFailure);
+            }
+            throw new IllegalStateException("Failed to save map snapshot " + snapshot.mapId() + ": " + ex.getMessage(), ex);
+        }
+    }
+
+    private void write(ArenaMapSnapshot snapshot, Path file) throws IOException {
+        try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(file))))) {
             out.writeInt(FORMAT_VERSION);
             out.writeUTF(snapshot.mapId());
             out.writeUTF(snapshot.worldName());
@@ -56,8 +83,6 @@ public final class ArenaMapSnapshotStore {
             for (String entry : snapshot.blockDataEntries()) {
                 out.writeUTF(entry);
             }
-        } catch (IOException ex) {
-            throw new IllegalStateException("Failed to save map snapshot " + snapshot.mapId() + ": " + ex.getMessage(), ex);
         }
     }
 
@@ -87,6 +112,6 @@ public final class ArenaMapSnapshotStore {
 
     private File resolve(String mapId, String mapsDirectory) {
         String safeMapId = mapId.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]", "-");
-        return new File(new File(plugin.getDataFolder(), mapsDirectory), safeMapId + FILE_EXTENSION);
+        return new File(new File(dataFolder, mapsDirectory), safeMapId + FILE_EXTENSION);
     }
 }

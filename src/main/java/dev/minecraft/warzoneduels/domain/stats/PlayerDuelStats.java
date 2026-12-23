@@ -1,9 +1,23 @@
 package dev.minecraft.warzoneduels.domain.stats;
 
+import dev.minecraft.warzoneduels.domain.DuelFeat;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.LinkedHashSet;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public final class PlayerDuelStats {
+    private static final int MAX_RIVALS = 100;
+
     private final UUID playerUuid;
+    private final Map<DuelFeat, Integer> featCounts = new EnumMap<>(DuelFeat.class);
+    private final Set<UUID> beatenRivalIds = new LinkedHashSet<>();
+    private final Set<String> wonMapIds = new LinkedHashSet<>();
     private String storedLastKnownName;
     private int matchesPlayedCount;
     private int winCount;
@@ -115,6 +129,36 @@ public final class PlayerDuelStats {
     public int lowHealthWins() { return lowHealthWinsCount; }
     public void setLowHealthWins(int value) { lowHealthWinsCount = Math.max(0, value); }
     public void recordLowHealthWin() { lowHealthWinsCount++; }
+
+    public int feat(DuelFeat feat) { return featCounts.getOrDefault(feat, 0); }
+    public void setFeat(DuelFeat feat, int value) { featCounts.put(feat, Math.max(0, value)); }
+    public Set<UUID> rivalsBeaten() { return Collections.unmodifiableSet(beatenRivalIds); }
+    public Set<String> mapsWon() { return Collections.unmodifiableSet(wonMapIds); }
+
+    /** Restores saved records without counting a win. */
+    public void restoreRecords(Collection<UUID> rivals, Collection<String> maps) {
+        rivals.forEach(this::addRival);
+        maps.forEach(this::addMap);
+    }
+
+    /** Records a win by kill. Repeat opponents and maps count once. */
+    public void recordKillWin(Set<DuelFeat> feats, Collection<UUID> beaten, String mapId) {
+        feats.forEach(feat -> featCounts.merge(feat, 1, Integer::sum));
+        beaten.forEach(this::addRival);
+        addMap(mapId);
+    }
+
+    private void addRival(UUID rival) {
+        if (beatenRivalIds.size() < MAX_RIVALS) {
+            beatenRivalIds.add(rival);
+        }
+    }
+
+    private void addMap(String mapId) {
+        if (mapId != null && !mapId.isBlank()) {
+            wonMapIds.add(mapId.toLowerCase(Locale.ROOT));
+        }
+    }
 
     public void recordWin() {
         matchesPlayedCount++;

@@ -6,6 +6,7 @@ import dev.minecraft.warzoneduels.domain.BuilderSession;
 import dev.minecraft.warzoneduels.domain.DuelMapOption;
 import dev.minecraft.warzoneduels.domain.DuelSettings;
 import dev.minecraft.warzoneduels.domain.MapMenuLayout;
+import dev.minecraft.warzoneduels.domain.WagerInput;
 import dev.minecraft.warzoneduels.permission.PermissionPolicy;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -16,8 +17,10 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -96,6 +99,11 @@ public final class DuelGuiListener implements Listener {
         }
         String input = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
         Bukkit.getScheduler().runTask(duelService.plugin(), () -> applyCustomWager(event.getPlayer(), input));
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        awaitingWagerInput.remove(event.getPlayer().getUniqueId());
     }
 
     @EventHandler
@@ -375,15 +383,13 @@ public final class DuelGuiListener implements Listener {
             player.openInventory(DuelGui.buildWagerGui(settings, duelService.maxWager(), returnToConfirm));
             return;
         }
-        double wager;
-        try {
-            wager = Double.parseDouble(input);
-        } catch (NumberFormatException ex) {
+        OptionalDouble wager = WagerInput.parse(input, duelService.maxWager());
+        if (wager.isEmpty()) {
             DuelChat.send(player, ChatColor.GOLD + "[Duel] " + ChatColor.RED + "Invalid amount. Use a number or type cancel.");
             player.openInventory(DuelGui.buildWagerGui(settings, duelService.maxWager(), returnToConfirm));
             return;
         }
-        settings.setWager(clampWager(wager));
+        settings.setWager(wager.getAsDouble());
         DuelChat.send(player, ChatColor.GOLD + "[Duel] " + ChatColor.GREEN + "Wager set to $" + DuelGui.formatAmount(settings.getWager()) + ".");
         player.openInventory(DuelGui.buildWagerGui(settings, duelService.maxWager(), returnToConfirm));
     }

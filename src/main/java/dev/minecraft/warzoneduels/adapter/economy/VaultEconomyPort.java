@@ -106,16 +106,23 @@ public final class VaultEconomyPort implements EconomyPort {
     }
 
     private void deposit(OfflinePlayer player, double amount) {
-        if (!isEnabled() || player == null) {
+        if (player == null) {
+            return;
+        }
+        // Money already taken must go back even when new wagers are switched off.
+        if (economy == null || depositMethod == null || transactionSuccessMethod == null) {
+            logUnpaid(player, amount);
             return;
         }
         try {
             Object response = depositMethod.invoke(economy, player, amount);
             if (response == null || !Boolean.TRUE.equals(transactionSuccessMethod.invoke(response))) {
+                logUnpaid(player, amount);
                 markUnavailable("Vault rejected a payout or refund; wagers are now disabled.",
                     new IllegalStateException("Vault deposit transaction was unsuccessful"));
             }
         } catch (ReflectiveOperationException | LinkageError | RuntimeException ex) {
+            logUnpaid(player, amount);
             markUnavailable("Vault deposit failed; wagers are now disabled.", ex);
         }
     }
@@ -134,6 +141,13 @@ public final class VaultEconomyPort implements EconomyPort {
             }
         }
         return findNamedType(type.getSuperclass(), expectedName);
+    }
+
+    /** Always logged, so that staff can pay the player by hand. */
+    private void logUnpaid(OfflinePlayer player, double amount) {
+        if (logger != null) {
+            logger.severe("Duel wager payment failed: " + amount + " is owed to account " + player.getUniqueId() + ".");
+        }
     }
 
     private void markUnavailable(String message, Throwable throwable) {

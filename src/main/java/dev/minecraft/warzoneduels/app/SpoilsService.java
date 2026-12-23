@@ -165,9 +165,14 @@ public final class SpoilsService {
         Map<Integer, ItemStack> leftovers = player.getInventory().addItem(item.clone());
         if (!leftovers.isEmpty()) {
             sendPlayerMessage(player, plugin.getConfig().getString("messages.spoils-inventory-full", "&cYou need more inventory space to claim that item."));
-            return false;
+            ItemStack remainder = leftovers.values().iterator().next();
+            if (remainder.getAmount() >= item.getAmount()) {
+                return false;
+            }
+            entry.mutableItems().set(itemIndex, remainder);
+        } else {
+            entry.mutableItems().remove(itemIndex);
         }
-        entry.mutableItems().remove(itemIndex);
         cleanupEmptyEntry(entry.entryId());
         player.updateInventory();
         save();

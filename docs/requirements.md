@@ -110,7 +110,7 @@ WHEN a duel participant causes crystal, respawn-anchor, or explosive-minecart da
 
 ### REQ-017 - Simultaneous team elimination
 
-IF both duel teams become fully eliminated during the same server tick THEN THE SYSTEM SHALL conclude the match as a draw without awarding spoils and restore every simultaneously defeated participant's archived pre-duel loadout after respawn.
+IF both duel teams become fully eliminated during the same server tick THEN THE SYSTEM SHALL conclude the match as a draw without awarding spoils and restore every simultaneously defeated participant's archived pre-duel loadout after respawn, as amended by REQ-043.
 
 ### REQ-018 - Paper 26 platform baseline
 
@@ -213,3 +213,33 @@ WHEN a permitted player completes a map command THE SYSTEM SHALL suggest every c
 THE SYSTEM SHALL present its chat messages in the Enthusia production palette, with a gold plugin tag, or a red tag on errors.
 
 WHEN the configuration loads with a message still equal to the version 1.0.5 default THE SYSTEM SHALL use the current default wording, and SHALL keep every message an administrator changed.
+
+### REQ-043 - Match state integrity
+
+WHEN a duel starts, ends, is drawn, is canceled or is interrupted THE SYSTEM SHALL keep each participant's items, wager and movement state consistent.
+
+IF a stored data file cannot be parsed THEN THE SYSTEM SHALL keep a copy of the unreadable file before writing a new one and log its name.
+
+WHEN an administrator sets a spawn, spectator or exit location THE SYSTEM SHALL store the centre of the block.
+
+THE SYSTEM SHALL show its chat tag once per message.
+
+### REQ-044 - Evidence for harder duel milestones
+
+WHEN a duel ends by a kill THE SYSTEM SHALL record for each member of the winning team the distinct opponents they have beaten, up to 100, and the distinct maps they have won on.
+
+WHEN a 2v2 or 3v3 duel ends by a kill THE SYSTEM SHALL credit each winner with a win of that team size.
+
+WHEN the last living member of a team wins by a kill after standing alone against two or more living opponents THE SYSTEM SHALL credit that player with an outnumbered win.
+
+WHEN a 1v1 duel ends by a kill within 30 seconds of combat opening THE SYSTEM SHALL credit the winner with a quick win.
+
+WHEN a 1v1 duel ends by a kill and the winner took no damage since combat opened THE SYSTEM SHALL credit the winner with a flawless win.
+
+IF the server restarted during a match THEN THE SYSTEM SHALL withhold quick, flawless and outnumbered credit for that match.
+
+THE SYSTEM SHALL keep these records across restarts and SHALL leave existing statistics unchanged.
+
+### REQ-045 - Safe arena map saves
+
+IF saving an arena map fails or is interrupted THEN THE SYSTEM SHALL keep the previously saved version of that map usable.

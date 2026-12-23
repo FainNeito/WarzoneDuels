@@ -42,7 +42,7 @@ public final class SpoilsStore {
     }
 
     public State load() {
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration yaml = YamlFiles.load(file, plugin.getLogger()::severe);
         Map<UUID, SpoilsEntry> entries = new HashMap<>();
         ConfigurationSection entriesSection = yaml.getConfigurationSection("entries");
         if (entriesSection != null) {

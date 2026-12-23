@@ -99,7 +99,7 @@ public final class RuntimeStateStore {
             return new PersistedRuntime(null, false);
         }
         try {
-            YamlConfiguration yaml = YamlConfiguration.loadConfiguration(runtimeFile);
+            YamlConfiguration yaml = YamlFiles.load(runtimeFile, plugin.getLogger()::severe);
             if (!yaml.getBoolean("active")) {
                 return new PersistedRuntime(null, false);
             }
@@ -163,7 +163,7 @@ public final class RuntimeStateStore {
 
     public void saveRecoveryTeleportIds(Set<UUID> playerIds) {
         YamlConfiguration yaml = recoveryFile.exists()
-            ? YamlConfiguration.loadConfiguration(recoveryFile)
+            ? YamlFiles.load(recoveryFile, plugin.getLogger()::severe)
             : new YamlConfiguration();
         yaml.set("players", playerIds.stream().map(UUID::toString).toList());
         save(yaml, recoveryFile);
@@ -173,7 +173,7 @@ public final class RuntimeStateStore {
         if (!recoveryFile.exists()) {
             return Set.of();
         }
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(recoveryFile);
+        YamlConfiguration yaml = YamlFiles.load(recoveryFile, plugin.getLogger()::severe);
         return yaml.getStringList("players").stream()
             .map(this::safeUuid)
             .filter(java.util.Objects::nonNull)
@@ -184,7 +184,7 @@ public final class RuntimeStateStore {
         if (!recoveryFile.exists()) {
             return;
         }
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(recoveryFile);
+        YamlConfiguration yaml = YamlFiles.load(recoveryFile, plugin.getLogger()::severe);
         Set<String> remaining = new java.util.HashSet<>(yaml.getStringList("players"));
         remaining.remove(playerId.toString());
         if (remaining.isEmpty() && yaml.getStringList("loadout-restores").isEmpty()) {
@@ -199,7 +199,7 @@ public final class RuntimeStateStore {
 
     public void savePendingLoadoutRestoreIds(Set<UUID> playerIds) {
         YamlConfiguration yaml = recoveryFile.exists()
-            ? YamlConfiguration.loadConfiguration(recoveryFile)
+            ? YamlFiles.load(recoveryFile, plugin.getLogger()::severe)
             : new YamlConfiguration();
         yaml.set("loadout-restores", playerIds.stream().map(UUID::toString).toList());
         save(yaml, recoveryFile);
@@ -209,7 +209,7 @@ public final class RuntimeStateStore {
         if (!recoveryFile.exists()) {
             return Set.of();
         }
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(recoveryFile);
+        YamlConfiguration yaml = YamlFiles.load(recoveryFile, plugin.getLogger()::severe);
         return yaml.getStringList("loadout-restores").stream()
             .map(this::safeUuid)
             .filter(java.util.Objects::nonNull)
@@ -220,7 +220,7 @@ public final class RuntimeStateStore {
         if (!recoveryFile.exists()) {
             return;
         }
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(recoveryFile);
+        YamlConfiguration yaml = YamlFiles.load(recoveryFile, plugin.getLogger()::severe);
         Set<String> remaining = new java.util.HashSet<>(yaml.getStringList("loadout-restores"));
         remaining.remove(playerId.toString());
         if (remaining.isEmpty() && yaml.getStringList("players").isEmpty()) {

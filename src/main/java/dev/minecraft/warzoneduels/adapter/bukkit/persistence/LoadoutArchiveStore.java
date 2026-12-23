@@ -76,9 +76,30 @@ public final class LoadoutArchiveStore {
         );
     }
 
+    /** Archives the inventory together with the ender chest. */
     public void saveLatestPreDuel(Player player, LoadoutSnapshot snapshot) {
+        archive(player, snapshot, copyItems(player.getEnderChest().getContents()));
+    }
+
+    /** Replaces the archive with what the player carried at death. Their ender chest stays as it is. */
+    public void replaceLatest(UUID playerId, String name, LoadoutSnapshot carried) {
         ensureLoaded();
-        archives.put(player.getUniqueId(), new ArchivedLoadout(player.getUniqueId(), player.getName(), System.currentTimeMillis(), copySnapshot(snapshot)));
+        archives.put(playerId, new ArchivedLoadout(playerId, name, System.currentTimeMillis(), copySnapshot(carried), null));
+        saveAsync();
+    }
+
+    /** Puts back the ender chest from the latest archive, if that archive has one. */
+    public void applyEnderChest(Player player) {
+        ensureLoaded();
+        ArchivedLoadout archived = archives.get(player.getUniqueId());
+        if (archived != null && archived.enderChest() != null) {
+            player.getEnderChest().setContents(copyItems(archived.enderChest()));
+        }
+    }
+
+    private void archive(Player player, LoadoutSnapshot snapshot, ItemStack[] enderChest) {
+        ensureLoaded();
+        archives.put(player.getUniqueId(), new ArchivedLoadout(player.getUniqueId(), player.getName(), System.currentTimeMillis(), copySnapshot(snapshot), enderChest));
         saveAsync();
     }
 
@@ -119,13 +140,13 @@ public final class LoadoutArchiveStore {
 
     private List<ArchivedLoadout> snapshotArchives() {
         return archives.values().stream()
-            .map(archive -> new ArchivedLoadout(archive.playerId(), archive.name(), archive.capturedAtEpochMs(), copySnapshot(archive.snapshot())))
+            .map(archive -> new ArchivedLoadout(archive.playerId(), archive.name(), archive.capturedAtEpochMs(), copySnapshot(archive.snapshot()), archive.enderChest()))
             .toList();
     }
 
     private Map<UUID, ArchivedLoadout> loadAll() {
         Map<UUID, ArchivedLoadout> loadedArchives = new ConcurrentHashMap<>();
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration yaml = YamlFiles.load(file, plugin.getLogger()::severe);
         ConfigurationSection players = yaml.getConfigurationSection("players");
         if (players == null) {
             return loadedArchives;
@@ -144,7 +165,8 @@ public final class LoadoutArchiveStore {
                 playerId,
                 section.getString("name", "Unknown"),
                 section.getLong("captured-at"),
-                readSnapshot(snapshotSection)
+                readSnapshot(snapshotSection),
+                section.contains("ender-chest") ? castItemStackArray(section.get("ender-chest")) : null
             ));
         }
         return loadedArchives;
@@ -158,6 +180,9 @@ public final class LoadoutArchiveStore {
             players.set(base + ".name", archive.name());
             players.set(base + ".captured-at", archive.capturedAtEpochMs());
             writeSnapshot(players.createSection(base + ".snapshot"), archive.snapshot());
+            if (archive.enderChest() != null) {
+                players.set(base + ".ender-chest", archive.enderChest());
+            }
         }
         saveAtomic(yaml);
     }
@@ -216,6 +241,14 @@ public final class LoadoutArchiveStore {
         return new ItemStack[0];
     }
 
+    private static ItemStack[] copyItems(ItemStack[] source) {
+        ItemStack[] copy = new ItemStack[source.length];
+        for (int i = 0; i < source.length; i++) {
+            copy[i] = source[i] == null ? null : source[i].clone();
+        }
+        return copy;
+    }
+
     private LoadoutSnapshot copySnapshot(LoadoutSnapshot snapshot) {
         return new LoadoutSnapshot(
             snapshot.contents(),
@@ -269,6 +302,6 @@ public final class LoadoutArchiveStore {
         }
     }
 
-    private record ArchivedLoadout(UUID playerId, String name, long capturedAtEpochMs, LoadoutSnapshot snapshot) {
+    private record ArchivedLoadout(UUID playerId, String name, long capturedAtEpochMs, LoadoutSnapshot snapshot, ItemStack[] enderChest) {
     }
 }

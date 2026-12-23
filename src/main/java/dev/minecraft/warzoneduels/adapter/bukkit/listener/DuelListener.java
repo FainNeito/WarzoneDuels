@@ -557,6 +557,16 @@ public final class DuelListener implements Listener {
         }
     }
 
+    @SuppressWarnings("deprecation") // The only API that reports damage soaked up by absorption hearts.
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onDamageTaken(EntityDamageEvent event) {
+        if (event.getEntity() instanceof Player player) {
+            double absorbed = event.isApplicable(EntityDamageEvent.DamageModifier.ABSORPTION)
+                ? -event.getDamage(EntityDamageEvent.DamageModifier.ABSORPTION) : 0D;
+            duelService.recordDamageTaken(player.getUniqueId(), event.getFinalDamage() + absorbed);
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockDamage(EntityDamageByBlockEvent event) {
         if (!(event.getEntity() instanceof Player victim) || !isExplosionDamage(event)) {

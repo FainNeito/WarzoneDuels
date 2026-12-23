@@ -5,6 +5,7 @@ import dev.minecraft.warzoneduels.domain.ActiveDuel;
 import dev.minecraft.warzoneduels.domain.DuelAdvancementPolicy;
 import dev.minecraft.warzoneduels.domain.DuelEndReason;
 import dev.minecraft.warzoneduels.domain.DuelMatchType;
+import dev.minecraft.warzoneduels.domain.MatchFeats;
 import dev.minecraft.warzoneduels.domain.MatchParticipant;
 import dev.minecraft.warzoneduels.domain.TeamOutcomePolicy;
 import dev.minecraft.warzoneduels.domain.stats.PlayerDuelStats;
@@ -38,7 +39,7 @@ public final class StatsService {
         store.save(statsByPlayerId);
     }
 
-    public void recordMatchResult(ActiveDuel duel, UUID winnerId, DuelEndReason reason) {
+    public void recordMatchResult(ActiveDuel duel, UUID winnerId, DuelEndReason reason, MatchFeats matchFeats) {
         if (duel == null) {
             return;
         }
@@ -65,6 +66,13 @@ public final class StatsService {
         for (MatchParticipant loser : outcome.losers()) {
             stats(loser.playerId(), loser.name()).recordLoss(reason == DuelEndReason.DISCONNECT_TIMEOUT);
         }
+
+        matchFeats.earned(duel, winnerId, reason, System.currentTimeMillis()).forEach((playerId, feats) ->
+            stats(playerId, duel.participant(playerId).name()).recordKillWin(
+                feats,
+                outcome.losers().stream().map(MatchParticipant::playerId).toList(),
+                duel.settings().getMapId()
+            ));
 
         MatchParticipant challenger = duel.participantOne();
         if (DuelAdvancementPolicy.isCustomRulesChallengerWin(
