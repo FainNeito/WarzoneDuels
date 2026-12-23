@@ -1,4 +1,4 @@
-# Christmas arena and pre-December 4 restore
+# Winter Arena and pre-December 4 restore
 
 ## What the plugin does and does not restore
 
@@ -27,19 +27,19 @@ If the arena moved with the new spawn, stop here. The footprint, spawns, spectat
 3. Compare the old arena region's flags, priority, owners and parent with the current one.
 4. Check protection as a normal player, not an operator: break, place, explosions, fire, entry, and teleports into an active duel.
 
-## 3. Add the Christmas map
+## 3. Add the Winter Arena
 
-Existing servers keep their own `config.yml`, so copy the `maps.christmas` block from `src/main/resources/config.yml` into it. Leave the other maps as they are.
+Existing servers keep their own `config.yml`, so copy the `maps.winter_arena` block from `src/main/resources/config.yml` into it. Leave the other maps as they are.
 
 1. Back up the arena area and `plugins/WarzoneDuels/maps/`.
 2. Run `/duel reload`, then `/duel mapload flat_arena`.
 3. Paste the approved Christmas build at the arena, aligned so the pit centre is -141, -320 and the floor is Y 171. Check the starting plates.
-4. Run `/duel mapsave christmas`, `/duel mapload flat_arena`, then `/duel reload` to unlock it in the menu.
+4. Run `/duel mapsave winter_arena`, `/duel mapload flat_arena`, then `/duel reload` to unlock it in the menu.
 
-Only the pit switches with the map. Winter dressing outside it stays up during every map until it is removed, so keep the pre-paste backup for after the season.
+Only the pit switches with the map. The recolored walls, seats and island stay up for every map until the original build is restored, so keep the pre-paste backup. The pit-edge pillars do switch: older maps bring back stone pillars unless seasonal copies are saved.
 
 ## 4. Check in game
 
 - The map menu shows all maps, and each opens the rules for the map you clicked.
-- Run Christmas, then each other map. The pit must return to Flat Arena after every match.
-- Run a 2v2 on Christmas and confirm four separate starting plates.
+- Run Winter Arena, then each other map. The pit must return to Flat Arena after every match.
+- Run a 2v2 on Winter Arena and confirm four separate starting plates.

@@ -363,9 +363,9 @@ The repository began SPEAR adoption with 14 passing tests. Initial team, party, 
 
 - [x] **TDD-030** - Adopt the ZoneTitles artwork and play the defeat cue (REQ-037). Evidence in docs/verification.md and qa/hud/HudProbe.java.
 
-- [x] **TDD-031** - Show every configured map and add the Christmas arena.
+- [x] **TDD-031** - Show every configured map and add the Winter Arena.
   Tag: TDD
   References: REQ-038; docs/implementation.md#seasonal-arena-maps
-  Acceptance: a fourth map is visible and selectable; three-map menus are unchanged; Christmas stays locked without a snapshot.
+  Acceptance: a fourth map is visible and selectable; three-map menus are unchanged; Winter Arena stays locked without a snapshot.
   Evidence: DuelGui and DuelGuiListener each hardcoded slots 20, 22 and 24, so a fourth configured map was never shown.
-  Validation: Red was a test compile failure (docs/evidence/christmas-map-red.log), not a reproduced menu failure. MapMenuLayoutTest passes 3/3, and Java 25 Maven clean verify passes 155 tests on each pinned Paper API (26.2 and 26.3). Pending: saving the Christmas snapshot and in-game checks.
+  Validation: Red was a test compile failure (docs/evidence/christmas-map-red.log), not a reproduced menu failure. MapMenuLayoutTest passes 3/3, and Java 25 Maven clean verify passes 155 tests on each pinned Paper API (26.2 and 26.3). Pending: saving the winter_arena snapshot and in-game checks.

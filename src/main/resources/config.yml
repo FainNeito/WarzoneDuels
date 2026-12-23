@@ -278,18 +278,19 @@ maps:
     paste-air: false
     availability-note: "GUI-ready placeholder. Terrain pasting/reset is not wired yet."
 
-  # Stays locked in the menu until maps/christmas.wdmap.gz exists. See docs/christmas-arena.md.
-  christmas:
-    display-name: "Christmas Arena"
-    description: "The classic arena dressed for Christmas at spawn."
-    icon: "SPRUCE_SAPLING"
+  # Seasonal. Stays locked until saved with /duel mapsave winter_arena, then /duel reload.
+  # Map loads swap only the pit; the rest of the winter build is pasted separately. See docs/winter-arena.md.
+  winter_arena:
+    display-name: "Winter Arena"
+    description: "Snowy Christmas coliseum."
+    icon: "SNOW_BLOCK"
     available: false
     supports-place-only: true
     supports-block-breaking: false
     supports-protected-explosives: true
     schematic-file: ""
     paste-air: false
-    availability-note: "Seasonal map. Same layout and rules as Flat Arena."
+    availability-note: "Seasonal map. Original terrain is protected."
 
 # Permit selected duel TNT carts on arena rails inside a WorldGuard region that explicitly allows TNT.
 worldguard:
