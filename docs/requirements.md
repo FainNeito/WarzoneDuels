@@ -197,3 +197,5 @@ WHEN the map menu opens THE SYSTEM SHALL give every configured map, up to 21, it
 WHILE one to three maps are configured THE SYSTEM SHALL keep the original menu positions.
 
 WHILE the Winter Arena has no saved snapshot THE SYSTEM SHALL show it as unavailable and keep every other map selectable.
+
+WHEN a permitted player completes a map command THE SYSTEM SHALL suggest every configured map id.

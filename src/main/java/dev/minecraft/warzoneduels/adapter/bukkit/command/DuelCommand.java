@@ -6,6 +6,7 @@ import dev.minecraft.warzoneduels.app.DuelBlockService;
 import dev.minecraft.warzoneduels.app.DuelService;
 import dev.minecraft.warzoneduels.app.DuelPartyService;
 import dev.minecraft.warzoneduels.app.SpoilsService;
+import dev.minecraft.warzoneduels.domain.DuelMapOption;
 import dev.minecraft.warzoneduels.domain.BuilderSession;
 import dev.minecraft.warzoneduels.domain.DuelParty;
 import dev.minecraft.warzoneduels.domain.spoils.SpoilsEntry;
@@ -36,7 +37,6 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
     private static final int ROOT_ARGUMENT_COUNT = 1;
     private static final int TWO_ARGUMENTS = 2;
     private static final int LOCATION_ARGUMENT_COUNT = 4;
-    private static final List<String> DEFAULT_MAP_IDS = List.of("flat_arena", "forest", "desert");
     private static final List<String> PARTY_OPERATIONS = List.of(
         "create", "invite", "accept", "decline", "info", "leave", "kick", "transfer", "disband"
     );
@@ -164,7 +164,7 @@ public final class DuelCommand implements CommandExecutor, TabCompleter {
             return result;
         }
         if (shouldCompleteMapIds(sender, args)) {
-            addMatchingOptions(result, DEFAULT_MAP_IDS, args[1].toLowerCase(Locale.ROOT));
+            addMatchingOptions(result, duelService.mapOptions().stream().map(DuelMapOption::id).toList(), args[1].toLowerCase(Locale.ROOT));
         }
         return result;
     }

@@ -37,4 +37,13 @@ class DuelPartyCommandContractTest {
         assertTrue(pluginYaml.contains("warzoneduels.command.party:"));
         assertTrue(configYaml.contains("party-invite-expire-seconds:"));
     }
+
+    @Test
+    void mapCommandsCompleteEveryConfiguredMap() throws IOException {
+        String source = Files.readString(Path.of(
+            "src/main/java/dev/minecraft/warzoneduels/adapter/bukkit/command/DuelCommand.java"));
+
+        assertTrue(source.contains("duelService.mapOptions().stream().map(DuelMapOption::id)"));
+        assertTrue(!source.contains("\"flat_arena\""), "Map ids must come from configuration");
+    }
 }
