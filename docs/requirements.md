@@ -194,7 +194,9 @@ WHEN a duel has a winning team THE SYSTEM SHALL present victory to connected win
 
 THE SYSTEM SHALL offer a namespaced bitmap animation pack and readable native titles for clients without the configured server pack.
 
-WHEN a losing participant receives their defeat title THE SYSTEM SHALL play two descending bass notes five ticks apart, including after respawn and with the native title fallback.
+WHEN a losing participant receives their defeat title THE SYSTEM SHALL play a descending bass phrase, including after respawn and with the native title fallback.
+
+WHEN a duel title is presented THE SYSTEM SHALL play that cue's sounds on the same timeline as its frames, and SHALL stop both when another cue replaces it or the player leaves.
 
 ### REQ-038 - Seasonal arena maps
 
@@ -205,3 +207,9 @@ WHILE one to three maps are configured THE SYSTEM SHALL keep the original menu p
 WHILE the Winter Arena has no saved snapshot THE SYSTEM SHALL show it as unavailable and keep every other map selectable.
 
 WHEN a permitted player completes a map command THE SYSTEM SHALL suggest every configured map id.
+
+### REQ-042 - Enthusia chat theme
+
+THE SYSTEM SHALL present its chat messages in the Enthusia production palette, with a gold plugin tag, or a red tag on errors.
+
+WHEN the configuration loads with a message still equal to the version 1.0.5 default THE SYSTEM SHALL use the current default wording, and SHALL keep every message an administrator changed.

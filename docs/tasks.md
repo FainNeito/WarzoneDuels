@@ -376,3 +376,10 @@ The repository began SPEAR adoption with 14 passing tests. Initial team, party, 
   References: REQ-036; ArenaDefinition, ArenaMapSnapshot, CountdownMovement
   Acceptance: 1v1 is unchanged; 2v2 uses a pair one block apart in place of the 1v1 plate, with the gap filled by floor; 3v3 adds two forward flanks; players settle on slab plates during the countdown.
   Validation: Red was a test compile failure (docs/evidence/team-layouts-red.log); the later gap change has its own red run (docs/evidence/pair-gap-red.log). Java 25 clean verify passes on both pinned Paper APIs. In-game 1v1, 2v2 and 3v3 starts remain pending.
+
+- [x] **TDD-040** - Rebuild the duel titles and restyle chat for Enthusia.
+  Tag: TDD
+  References: REQ-037, REQ-042; docs/implementation.md#duel-title-animations
+  Acceptance: Every cue has sixteen distinct frames and a sound timeline matching its schedule; replacing or stopping a cue cancels both; native titles keep the sounds; chat uses the theme palette and red error tags; untouched 1.0.5 messages take the new wording while edited ones stay.
+  Evidence: EnthusiaTips theme.yml holds the production message palette; EnthusiaKOTH lang/en_US.yml holds the tag and error pattern and its victory sound sequence; EnthusiaZoneTitles config.yml holds the sound timeline approach; existing DuelHud, DuelService and tools/hud/generate.py.
+  Validation: See docs/verification.md, TDD-040. Client acceptance remains pending.

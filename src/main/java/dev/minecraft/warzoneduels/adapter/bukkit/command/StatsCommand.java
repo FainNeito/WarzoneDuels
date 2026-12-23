@@ -1,5 +1,6 @@
 package dev.minecraft.warzoneduels.adapter.bukkit.command;
 
+import dev.minecraft.warzoneduels.adapter.bukkit.chat.DuelChat;
 import dev.minecraft.warzoneduels.app.StatsService;
 import dev.minecraft.warzoneduels.adapter.bukkit.stats.PlayerHeadCache;
 import dev.minecraft.warzoneduels.adapter.bukkit.stats.StatsGuiFactory;
@@ -39,7 +40,7 @@ public final class StatsCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(ChatColor.RED + "Usage: /stats <player>");
+                DuelChat.send(sender, ChatColor.RED + "Usage: /stats <player>");
                 return true;
             }
             stats = statsService.stats(player.getUniqueId(), player.getName());
@@ -50,7 +51,7 @@ public final class StatsCommand implements CommandExecutor, TabCompleter {
             }
             stats = statsService.findByNameOrOffline(args[0]);
             if (stats == null) {
-                sender.sendMessage(ChatColor.RED + "No duel stats found for " + args[0] + ".");
+                DuelChat.send(sender, ChatColor.RED + "No duel stats found for " + args[0] + ".");
                 return true;
             }
         }
@@ -60,15 +61,15 @@ public final class StatsCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        sender.sendMessage(ChatColor.GOLD + "Death Duel Stats: " + ChatColor.YELLOW + stats.lastKnownName());
-        sender.sendMessage(ChatColor.GRAY + "Matches: " + ChatColor.WHITE + stats.matchesPlayed());
-        sender.sendMessage(ChatColor.GRAY + "Wins: " + ChatColor.GREEN + stats.wins());
-        sender.sendMessage(ChatColor.GRAY + "Losses: " + ChatColor.RED + stats.losses());
-        sender.sendMessage(ChatColor.GRAY + "Draws: " + ChatColor.AQUA + stats.draws());
-        sender.sendMessage(ChatColor.GRAY + "Current Streak: " + ChatColor.WHITE + stats.currentWinStreak());
-        sender.sendMessage(ChatColor.GRAY + "Best Streak: " + ChatColor.GOLD + stats.bestWinStreak());
-        sender.sendMessage(ChatColor.GRAY + "Disconnect Forfeit Losses: " + ChatColor.WHITE + stats.disconnectForfeitLosses());
-        sender.sendMessage(ChatColor.GRAY + "Win/Loss Ratio: " + ChatColor.AQUA + formatRatio(stats));
+        DuelChat.send(sender, ChatColor.GOLD + "Death Duel Stats: " + ChatColor.YELLOW + stats.lastKnownName());
+        DuelChat.send(sender, ChatColor.GRAY + "Matches: " + ChatColor.WHITE + stats.matchesPlayed());
+        DuelChat.send(sender, ChatColor.GRAY + "Wins: " + ChatColor.GREEN + stats.wins());
+        DuelChat.send(sender, ChatColor.GRAY + "Losses: " + ChatColor.RED + stats.losses());
+        DuelChat.send(sender, ChatColor.GRAY + "Draws: " + ChatColor.AQUA + stats.draws());
+        DuelChat.send(sender, ChatColor.GRAY + "Current Streak: " + ChatColor.WHITE + stats.currentWinStreak());
+        DuelChat.send(sender, ChatColor.GRAY + "Best Streak: " + ChatColor.GOLD + stats.bestWinStreak());
+        DuelChat.send(sender, ChatColor.GRAY + "Disconnect Forfeit Losses: " + ChatColor.WHITE + stats.disconnectForfeitLosses());
+        DuelChat.send(sender, ChatColor.GRAY + "Win/Loss Ratio: " + ChatColor.AQUA + formatRatio(stats));
         return true;
     }
 

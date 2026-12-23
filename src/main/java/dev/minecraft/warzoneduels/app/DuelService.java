@@ -1,5 +1,6 @@
 package dev.minecraft.warzoneduels.app;
 
+import dev.minecraft.warzoneduels.adapter.bukkit.chat.DuelChat;
 import dev.minecraft.warzoneduels.BlockKey;
 import dev.minecraft.warzoneduels.WarzoneDuelsPlugin;
 import dev.minecraft.warzoneduels.adapter.bukkit.gui.DuelGui;
@@ -41,7 +42,6 @@ import dev.minecraft.warzoneduels.permission.PermissionPolicy;
 import dev.minecraft.warzoneduels.util.SpearUtil;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Color;
@@ -58,7 +58,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-import org.bukkit.Sound;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
@@ -644,7 +643,7 @@ public final class DuelService {
             statsService.recordChallengeSent(requester.getUniqueId(), requester.getName());
         }
         builders.remove(requester.getUniqueId());
-        String contract = prefix + ChatColor.GOLD + teamLabel(challenge.challengerTeam()) + ChatColor.YELLOW + " vs "
+        String contract = prefix + ChatColor.GOLD + teamLabel(challenge.challengerTeam()) + ChatColor.YELLOW + " challenge "
             + ChatColor.GOLD + teamLabel(challenge.opponentTeam()) + ChatColor.YELLOW + ": use /duel accept to review and confirm.";
         sendRaw(participants, contract);
         schedulePartyChallengeExpiry(challenge);
@@ -2182,7 +2181,7 @@ public final class DuelService {
         }
 
         preparingDuel = stagedDuel;
-        sendRaw(participants, ChatColor.YELLOW + "Preparing arena terrain...");
+        sendRaw(participants, ChatColor.YELLOW + "Preparing the arena...");
         List<FootprintBlock> primaryPlates = List.of(footprintBlock(arena.spawn1()), footprintBlock(arena.spawn2()));
         arenaTerrainService.loadSnapshot(selectedMap.id(), primaryPlates, startingSlots, () -> {
             if (preparingDuel != stagedDuel) {
@@ -2210,7 +2209,7 @@ public final class DuelService {
             startContainmentMonitor();
             for (Player participant : participants) {
                 sendMessage(participant, "messages.duel-risk-warning");
-                sendMessageRaw(participant, ChatColor.RED + "Disconnecting gives you " + disconnectGraceSeconds + " seconds to rejoin before elimination.");
+                sendMessageRaw(participant, ChatColor.RED + "If you disconnect, you have " + ChatColor.GOLD + disconnectGraceSeconds + "s" + ChatColor.RED + " to rejoin.");
             }
             String wagerText = preparedSettings.getWager() > NO_WAGER ? " for $" + formatAmount(preparedSettings.getWager()) : "";
             broadcast("messages.duel-start", "{p1}", teamLabel(firstTeam), "{p2}", teamLabel(secondTeam), "{wager}", wagerText);
@@ -2426,8 +2425,6 @@ public final class DuelService {
 
     private void startVictoryMoment(ActiveDuel finishedDuel, Player winner) {
         sendMessage(winner, "messages.victory-moment");
-        winner.sendTitle(color("&6Victory"), color("&7You will return to spawn shortly."), 5, 50, 10);
-        winner.playSound(winner.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0F, 1.0F);
         int totalTicks = victoryMomentSeconds * 20;
         final int[] elapsedTicks = {0};
         cancelVictoryTask();
@@ -2844,12 +2841,11 @@ public final class DuelService {
     private void sendRequestDetails(Player target, DuelRequest request) {
         sendMessage(target, "messages.request-received", PLAYER_PLACEHOLDER, request.requesterName());
         target.sendMessage(
-            Component.text("[Review Request] ", NamedTextColor.GOLD)
-                .clickEvent(ClickEvent.runCommand("/duel review"))
-                .append(Component.text("[Open Accept Menu] ", NamedTextColor.GREEN).clickEvent(ClickEvent.runCommand("/duel accept")))
-                .append(Component.text("[Deny]", NamedTextColor.RED).clickEvent(ClickEvent.runCommand("/duel deny")))
+            DuelChat.themed("&6[Review] ").clickEvent(ClickEvent.runCommand("/duel review"))
+                .append(DuelChat.themed("&a[Accept] ").clickEvent(ClickEvent.runCommand("/duel accept")))
+                .append(DuelChat.themed("&c[Deny]").clickEvent(ClickEvent.runCommand("/duel deny")))
         );
-        sendMessageRaw(target, ChatColor.YELLOW + "Use /duel accept to review the settings and accept or deny the request.");
+        sendMessageRaw(target, ChatColor.YELLOW + "Use " + ChatColor.GOLD + "/duel accept" + ChatColor.YELLOW + " to see the terms, then accept or deny.");
     }
 
     public void sendMessage(Player player, String path, String... replacements) {
@@ -2901,11 +2897,11 @@ public final class DuelService {
     }
 
     public void sendMessageRaw(CommandSender sender, String message) {
-        sender.sendMessage(message);
+        DuelChat.send(sender, message);
     }
 
     public void sendMessageRaw(Player player, String message) {
-        player.sendMessage(prefix + message);
+        DuelChat.send(player, prefix + message);
     }
 
     public void sendBlockedCombatItemMessage(Player player) {
@@ -2954,7 +2950,7 @@ public final class DuelService {
         for (int i = 0; i + 1 < replacements.length; i += 2) {
             message = message.replace(replacements[i], replacements[i + 1]);
         }
-        Bukkit.broadcastMessage(prefix + color(message));
+        Bukkit.broadcast(DuelChat.themedSection(prefix + color(message)));
     }
 
     private void broadcastWatchPrompt(Set<UUID> participantIds) {
@@ -2963,10 +2959,9 @@ public final class DuelService {
             return;
         }
         String hover = plugin.getConfig().getString("messages.duel-watch-hover", "&7Click to warp to the arena stands.");
-        Component component = Component.text("[Duel] ", NamedTextColor.GOLD)
-            .append(Component.text(ChatColor.stripColor(color(message)), NamedTextColor.YELLOW)
-                .clickEvent(ClickEvent.runCommand("/duel watch"))
-                .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(Component.text(ChatColor.stripColor(color(hover)), NamedTextColor.GRAY))));
+        Component component = DuelChat.themedSection(prefix + color(message))
+            .clickEvent(ClickEvent.runCommand("/duel watch"))
+            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(DuelChat.themed(hover)));
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (participantIds.contains(player.getUniqueId())) {
                 continue;
@@ -3197,7 +3192,8 @@ public final class DuelService {
         duelCountdownActive = true;
         participants.forEach(this::applyCountdownLock);
         int size = activeDuel.teamOne().size();
-        String matchLabel = size + "v" + size + " · " + activeDuel.settings().getMapDisplayName();
+        String matchSize = size + "v" + size;
+        String mapName = activeDuel.settings().getMapDisplayName();
         final int[] secondsLeft = {startCountdownSeconds};
         countdownTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             if (activeDuel == null) {
@@ -3208,7 +3204,6 @@ public final class DuelService {
                 duelCountdownActive = false;
                 for (Player participant : participants) {
                     clearCountdownLock(participant);
-                    playCountdownSound(participant, true);
                     hud.fight(participant);
                 }
                 sendToParticipants("messages.duel-released");
@@ -3217,8 +3212,7 @@ public final class DuelService {
                 return;
             }
             for (Player participant : participants) {
-                playCountdownSound(participant, false);
-                hud.countdown(participant, secondsLeft[0], matchLabel);
+                hud.countdown(participant, secondsLeft[0], matchSize, mapName);
             }
             sendToParticipants("messages.duel-countdown", "{seconds}", String.valueOf(secondsLeft[0]));
             secondsLeft[0]--;
@@ -3277,15 +3271,6 @@ public final class DuelService {
     private void clearCountdownLock(Player player) {
         player.removePotionEffect(PotionEffectType.SLOWNESS);
         player.removePotionEffect(PotionEffectType.JUMP_BOOST);
-    }
-
-    private void playCountdownSound(Player player, boolean release) {
-        player.playSound(
-            player.getLocation(),
-            release ? Sound.ENTITY_PLAYER_LEVELUP : Sound.BLOCK_NOTE_BLOCK_PLING,
-            1.0F,
-            release ? 1.0F : 1.5F
-        );
     }
 
     private void requirePrimaryThread() {

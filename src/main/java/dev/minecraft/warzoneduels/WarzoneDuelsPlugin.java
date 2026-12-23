@@ -1,5 +1,6 @@
 package dev.minecraft.warzoneduels;
 
+import dev.minecraft.warzoneduels.adapter.bukkit.chat.DuelChat;
 import org.bukkit.plugin.ServicePriority;
 
 import dev.minecraft.warzoneduels.adapter.bukkit.command.DuelCommand;
@@ -61,6 +62,17 @@ public class WarzoneDuelsPlugin extends JavaPlugin {
     private StatsService statsService;
     private DuelAnalyticsService analyticsService;
     private PlayerHeadCache headCache;
+
+    @Override
+    public void reloadConfig() {
+        super.reloadConfig();
+        try (var old = new java.io.InputStreamReader(java.util.Objects.requireNonNull(getResource("messages-1.0.5.yml")),
+            java.nio.charset.StandardCharsets.UTF_8)) {
+            DuelChat.upgradeMessages(getConfig(), org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(old));
+        } catch (java.io.IOException ex) {
+            getLogger().warning("Could not read the old default messages: " + ex.getMessage());
+        }
+    }
 
     @Override
     public void onEnable() {

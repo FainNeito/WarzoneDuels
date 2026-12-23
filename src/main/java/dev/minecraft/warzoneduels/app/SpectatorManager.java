@@ -1,5 +1,6 @@
 package dev.minecraft.warzoneduels.app;
 
+import dev.minecraft.warzoneduels.adapter.bukkit.chat.DuelChat;
 import dev.minecraft.warzoneduels.WarzoneDuelsPlugin;
 import dev.minecraft.warzoneduels.adapter.bukkit.persistence.SpectatorSessionStore;
 import dev.minecraft.warzoneduels.domain.ArenaDefinition;
@@ -617,7 +618,7 @@ public final class SpectatorManager {
         FileConfiguration config = plugin.getConfig();
         String prefix = color(config.getString("messages.prefix", "&6[Duel]&r "));
         String message = config.getString(path, fallback);
-        player.sendMessage(prefix + color(message == null || message.isBlank() ? fallback : message));
+        DuelChat.send(player, prefix + color(message == null || message.isBlank() ? fallback : message));
     }
 
     private String normalizeCommand(String raw) {

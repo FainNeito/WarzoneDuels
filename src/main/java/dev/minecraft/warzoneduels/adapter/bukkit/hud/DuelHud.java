@@ -1,27 +1,32 @@
 package dev.minecraft.warzoneduels.adapter.bukkit.hud;
 
+import dev.minecraft.warzoneduels.adapter.bukkit.chat.DuelChat;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.kyori.adventure.key.Key;
+import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
-/** Sends server-timed bitmap frames from the optional duel HUD resource pack. */
+/** Plays server-timed title frames and their sounds, with native titles for clients without the pack. */
 public final class DuelHud {
     private static final Key FONT = Key.key("warzoneduels", "duel_hud");
-    private static final int FRAME_COUNT = 8;
+    private static final TextColor GOLD = TextColor.fromHexString(DuelChat.ACCENT);
+    private static final TextColor BODY = TextColor.fromHexString(DuelChat.BODY);
+    private static final TextColor SEPARATOR = TextColor.fromHexString(DuelChat.SEPARATOR);
+    private static final TextColor EMBER = TextColor.color(0xFF4936);
+    // Keeps a frame on screen through a short lag spike; the next frame replaces it.
+    private static final int FRAME_STAY = 10;
     private final JavaPlugin plugin;
     private final Map<UUID, BukkitTask> playing = new HashMap<>();
-    private final Map<UUID, BukkitTask> pendingBassNotes = new HashMap<>();
     private record Result(boolean won, boolean team) {}
     private final Map<UUID, Result> respawnResults = new HashMap<>();
 
@@ -29,12 +34,24 @@ public final class DuelHud {
         this.plugin = plugin;
     }
 
-    public void countdown(Player player, int seconds, String match) {
-        show(player, seconds <= 5 ? seconds - 1 : -1, Integer.toString(seconds), match, NamedTextColor.GOLD, 6, 0);
+    public void countdown(Player player, int seconds, String matchSize, String mapName) {
+        Component caption = Component.text(matchSize, GOLD)
+            .append(Component.text(" • ", SEPARATOR)).append(Component.text(mapName, BODY));
+        Component number = Component.text(seconds, seconds <= 2 ? EMBER : GOLD);
+        DuelCue cue = DuelCue.countdown(seconds);
+        if (cue != null) {
+            play(player, cue, number, caption);
+            return;
+        }
+        stop(player.getUniqueId());
+        if (player.isOnline()) {
+            player.showTitle(Title.title(number, caption, times(24, 0)));
+            play(player, new DuelCue.Note(0, "block.note_block.hat", 0.3f, 0.8f));
+        }
     }
 
     public void fight(Player player) {
-        show(player, 5, "FIGHT!", "", NamedTextColor.GREEN, 1, 3);
+        play(player, DuelCue.FIGHT, Component.text("FIGHT!", EMBER), Component.empty());
     }
 
     public void result(Player player, boolean won, boolean team) {
@@ -44,23 +61,10 @@ public final class DuelHud {
             respawnResults.put(player.getUniqueId(), new Result(won, team));
             return;
         }
-        if (!player.isOnline()) return;
-        show(player, won ? 7 : 6, won ? "VICTORY" : "DEFEAT",
-            team ? (won ? "Your team won the duel" : "Your team was defeated") :
-                (won ? "You won the duel" : "You were defeated"),
-            won ? NamedTextColor.GOLD : NamedTextColor.RED, 24, 7);
-        if (!won) playDefeatSound(player);
-    }
-
-    private void playDefeatSound(Player player) {
-        UUID id = player.getUniqueId();
-        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.68f, 0.78f);
-        pendingBassNotes.put(id, Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            pendingBassNotes.remove(id);
-            if (player.isOnline() && !player.isDead()) {
-                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.60f, 0.58f);
-            }
-        }, 5L));
+        String caption = team ? (won ? "Your team won the duel" : "Your team was defeated")
+            : (won ? "You won the duel" : "You were defeated");
+        play(player, won ? DuelCue.VICTORY : DuelCue.DEFEAT,
+            won ? Component.text("VICTORY", GOLD) : Component.text("DEFEAT", EMBER), Component.text(caption, BODY));
     }
 
     public void respawn(Player player) {
@@ -75,8 +79,6 @@ public final class DuelHud {
     }
 
     public void stop(UUID id) {
-        var note = pendingBassNotes.remove(id);
-        if (note != null) note.cancel();
         var task = playing.remove(id);
         if (task != null) task.cancel();
         respawnResults.remove(id);
@@ -85,22 +87,19 @@ public final class DuelHud {
     public void close() {
         playing.values().forEach(BukkitTask::cancel);
         playing.clear();
-        pendingBassNotes.values().forEach(BukkitTask::cancel);
-        pendingBassNotes.clear();
         respawnResults.clear();
     }
 
-    private void show(Player player, int row, String text, String subtitle, NamedTextColor color, int hold, int fade) {
+    private void play(Player player, DuelCue cue, Component nativeTitle, Component caption) {
         UUID id = player.getUniqueId();
         stop(id);
         if (!player.isOnline()) return;
-        Component caption = Component.text(subtitle, NamedTextColor.WHITE);
-        if (row < 0 || !plugin.getConfig().getBoolean("settings.animated-hud-pack", false) || !player.hasResourcePack()) {
-            player.showTitle(Title.title(Component.text(text, color), caption, times(14 + hold, fade)));
-            return;
+        boolean animated = plugin.getConfig().getBoolean("settings.animated-hud-pack", false) && player.hasResourcePack();
+        if (!animated) {
+            player.showTitle(Title.title(nativeTitle, caption, times(cue.lastFrameTick() + cue.hold(), cue.fade())));
         }
-        BukkitTask animation = new BukkitRunnable() {
-            private int frame;
+        playing.put(id, new BukkitRunnable() {
+            private int tick;
             @Override
             public void run() {
                 if (!player.isOnline() || player.isDead()) {
@@ -108,17 +107,23 @@ public final class DuelHud {
                     cancel();
                     return;
                 }
-                boolean last = frame == FRAME_COUNT - 1;
-                Component glyph = Component.text(Character.toString(0xE100 + row * FRAME_COUNT + frame)).font(FONT);
-                player.showTitle(Title.title(glyph, caption, last ? times(hold, fade) : times(4, 0)));
-                frame++;
-                if (last) {
+                int frame = cue.frameAt(tick);
+                if (animated && frame >= 0) {
+                    boolean last = frame == DuelCue.FRAMES - 1;
+                    Component glyph = Component.text(Character.toString(0xE100 + cue.row() * DuelCue.FRAMES + frame)).font(FONT);
+                    player.showTitle(Title.title(glyph, caption, last ? times(cue.hold(), cue.fade()) : times(FRAME_STAY, 0)));
+                }
+                cue.soundsAt(tick).forEach(note -> play(player, note));
+                if (tick++ >= cue.lastTick()) {
                     playing.remove(id);
                     cancel();
                 }
             }
-        }.runTaskTimer(plugin, 0L, 2L);
-        playing.put(id, animation);
+        }.runTaskTimer(plugin, 0L, 1L));
+    }
+
+    private static void play(Player player, DuelCue.Note note) {
+        player.playSound(Sound.sound(Key.key(note.key()), Sound.Source.MASTER, note.volume(), note.pitch()), Sound.Emitter.self());
     }
 
     private static Title.Times times(int hold, int fade) {

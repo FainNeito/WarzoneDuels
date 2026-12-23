@@ -67,9 +67,13 @@ For team matches, derive the plate at each additional occupied spawn from its ow
 
 ## Duel title animations
 
-Drive bitmap font frames from the existing duel lifecycle. Use native titles when the pack integration is off or the player has not loaded a server pack. A new cue replaces the previous animation for that player. Keep presentation independent of match resolution and arena reset.
+Drive bitmap font frames from the existing duel lifecycle. `DuelCue` holds each cue's sixteen frame ticks and its sounds; `DuelHud` runs both from one per-player task, so replacing or stopping a cue cancels both. Use native titles, with the same sounds, when the pack integration is off or the player has not loaded a server pack. Keep presentation independent of match resolution and arena reset.
 
-Use the approved ZoneTitles name and tag glyphs with EnthusiaPack combat, skull and trophy icons. Play defeat audio when the recipient receives their result. Track the second bass note independently of bitmap animation so native titles and deferred results use the same timing.
+Use the approved ZoneTitles name and tag glyphs with EnthusiaPack combat, skull and trophy icons, in the Enthusia red, gold and cream. The schedules in `tools/hud/generate.py` and `DuelCue` must match. Each cell is 240x72, below Minecraft's 256-pixel glyph limit.
+
+## Chat theme
+
+`DuelChat` maps the plugin's color codes to the Enthusia production message palette at the point of sending, so configured and built-in messages share it. Messages that start in the error color get a red tag. `messages-1.0.5.yml` holds the previous defaults; `WarzoneDuelsPlugin.reloadConfig` swaps any live message that still equals its old default for the current one and leaves edited messages alone.
 
 ## Seasonal arena maps
 

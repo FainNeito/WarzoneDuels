@@ -1,5 +1,6 @@
 package dev.minecraft.warzoneduels.adapter.bukkit.gui;
 
+import dev.minecraft.warzoneduels.adapter.bukkit.chat.DuelChat;
 import dev.minecraft.warzoneduels.app.DuelService;
 import dev.minecraft.warzoneduels.domain.BuilderSession;
 import dev.minecraft.warzoneduels.domain.DuelMapOption;
@@ -352,7 +353,7 @@ public final class DuelGuiListener implements Listener {
         if (slot == SLOT_WAGER_CUSTOM) {
             awaitingWagerInput.put(player.getUniqueId(), returnToConfirm);
             player.closeInventory();
-            player.sendMessage(ChatColor.GOLD + "[Duel] " + ChatColor.YELLOW + "Type a custom wager amount in chat. Type " + ChatColor.AQUA + "cancel" + ChatColor.YELLOW + " to back out.");
+            DuelChat.send(player, ChatColor.GOLD + "[Duel] " + ChatColor.YELLOW + "Type a custom wager amount in chat. Type " + ChatColor.AQUA + "cancel" + ChatColor.YELLOW + " to back out.");
         }
     }
 
@@ -378,12 +379,12 @@ public final class DuelGuiListener implements Listener {
         try {
             wager = Double.parseDouble(input);
         } catch (NumberFormatException ex) {
-            player.sendMessage(ChatColor.RED + "[Duel] " + ChatColor.GRAY + "Invalid amount. Use a number or type cancel.");
+            DuelChat.send(player, ChatColor.GOLD + "[Duel] " + ChatColor.RED + "Invalid amount. Use a number or type cancel.");
             player.openInventory(DuelGui.buildWagerGui(settings, duelService.maxWager(), returnToConfirm));
             return;
         }
         settings.setWager(clampWager(wager));
-        player.sendMessage(ChatColor.GOLD + "[Duel] " + ChatColor.GREEN + "Wager set to $" + DuelGui.formatAmount(settings.getWager()) + ".");
+        DuelChat.send(player, ChatColor.GOLD + "[Duel] " + ChatColor.GREEN + "Wager set to $" + DuelGui.formatAmount(settings.getWager()) + ".");
         player.openInventory(DuelGui.buildWagerGui(settings, duelService.maxWager(), returnToConfirm));
     }
 
