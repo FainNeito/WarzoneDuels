@@ -421,3 +421,10 @@ The repository began SPEAR adoption with 14 passing tests. Initial team, party, 
   Acceptance: duels stay closed until the arena world loads; the arena then uses that world without a reload; no other world is substituted.
   Evidence: On the build server Multiverse-Core loaded the arena world after this plugin started, and duelists were sent to the default world. Red: docs/evidence/arena-world-load-red.log.
   Validation: Java 25 clean verify passes. Automated players on Paper 26.3 reproduced the fault on fb596ba and passed on the fix, including a crash during a match.
+
+- [x] **TDD-047** - Let the title sparks burn out before the last frame is held.
+  Tag: TDD
+  References: REQ-037; tools/hud/generate.py, DuelTitlePackTest.heldFrameHasNoLooseSparks
+  Acceptance: the held frame of the fight, victory and defeat titles has no separate sparks; every frame stays distinct; frame timing and sounds are unchanged.
+  Evidence: In a live duel the victory confetti stopped in mid-air when the last frame was held. Red: docs/evidence/title-settle-red.log.
+  Validation: Java 25 clean verify passes. Only the resource pack changed, so the plugin needs no update.

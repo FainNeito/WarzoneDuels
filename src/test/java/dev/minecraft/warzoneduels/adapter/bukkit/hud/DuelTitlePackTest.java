@@ -29,4 +29,47 @@ class DuelTitlePackTest {
             }
         }
     }
+
+    /** The last frame stays on screen and then fades, so sparks left in it would hang still (REQ-037). */
+    @Test
+    void heldFrameHasNoLooseSparks() throws Exception {
+        for (String name : new String[]{"fight", "defeat", "victory"}) {
+            BufferedImage atlas = ImageIO.read(
+                Path.of("resource-pack/assets/warzoneduels/textures/font/" + name + ".png").toFile());
+            int width = atlas.getWidth() / 4;
+            int height = atlas.getHeight() / 4;
+            BufferedImage held = atlas.getSubimage(3 * width, 3 * height, width, height);
+            assertEquals(0, looseSparks(held), name);
+        }
+    }
+
+    /** Counts separate opaque specks no larger than the biggest spark, four by four pixels. */
+    private static int looseSparks(BufferedImage image) {
+        boolean[][] seen = new boolean[image.getWidth()][image.getHeight()];
+        int specks = 0;
+        for (int x = 0; x < image.getWidth(); x++) {
+            for (int y = 0; y < image.getHeight(); y++) {
+                int size = fill(image, seen, x, y);
+                if (size > 0 && size <= 16) specks++;
+            }
+        }
+        return specks;
+    }
+
+    private static int fill(BufferedImage image, boolean[][] seen, int startX, int startY) {
+        var open = new java.util.ArrayDeque<int[]>();
+        open.push(new int[]{startX, startY});
+        int size = 0;
+        while (!open.isEmpty()) {
+            int[] at = open.pop();
+            if (at[0] < 0 || at[1] < 0 || at[0] >= image.getWidth() || at[1] >= image.getHeight()
+                || seen[at[0]][at[1]] || image.getRGB(at[0], at[1]) >>> 24 != 255) continue;
+            seen[at[0]][at[1]] = true;
+            size++;
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dy = -1; dy <= 1; dy++) open.push(new int[]{at[0] + dx, at[1] + dy});
+            }
+        }
+        return size;
+    }
 }

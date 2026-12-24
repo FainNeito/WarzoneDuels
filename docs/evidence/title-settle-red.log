@@ -1,0 +1,4 @@
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.222 s <<< FAILURE! -- in dev.minecraft.warzoneduels.adapter.bukkit.hud.DuelTitlePackTest
+[ERROR]   DuelTitlePackTest.heldFrameHasNoLooseSparks:42 fight ==> expected: <0> but was: <5>
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
