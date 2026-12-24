@@ -82,3 +82,7 @@ Use the approved ZoneTitles name and tag glyphs with EnthusiaPack combat, skull 
 ## Paired exemption
 
 Check both opponents in the shared solo and team address guard. Keep the exemption outside admin grants and preserve missing-address and global opt-out behavior.
+
+## Late arena world
+
+World managers such as Multiverse can load the arena world after this plugin starts. `DuelService.loadArena` leaves positions without a world until then, `ArenaDefinition.isReady` keeps duels closed, and `WorldLoadEvent` resolves the arena again. Multiverse-Core is a soft dependency so it normally starts first.

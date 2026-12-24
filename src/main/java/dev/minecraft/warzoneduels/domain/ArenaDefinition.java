@@ -88,7 +88,8 @@ public final class ArenaDefinition {
     }
 
     public boolean isReady() {
-        return world() != null;
+        World current = world();
+        return current != null && current.equals(firstTeamSpawn.getWorld()) && current.equals(secondTeamSpawn.getWorld());
     }
 
     public boolean contains(Location location) {

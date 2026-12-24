@@ -247,3 +247,9 @@ IF saving an arena map fails or is interrupted THEN THE SYSTEM SHALL keep the pr
 ### REQ-046 - Paired same-IP exemption
 
 WHEN two opposing players share an IP and same-IP protection is enabled THE SYSTEM SHALL block the pair unless both players have the duel IP exemption.
+
+### REQ-047 - Arena world that loads late
+
+WHILE the configured arena world is not loaded THE SYSTEM SHALL refuse new duels and SHALL NOT substitute another world for it.
+
+WHEN the configured arena world loads THE SYSTEM SHALL use that world for the arena without a manual reload.

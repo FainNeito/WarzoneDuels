@@ -414,3 +414,10 @@ The repository began SPEAR adoption with 14 passing tests. Initial team, party, 
 
 - [x] **TDD-045** - Pairwise duel exemption (REQ-046). Evidence: DuelService.sameIp and hasOpposingSameIp, Player.hasPermission in DuelModeControlsTest, plugin.yml permission defaults.
   Verification: fb596ba plus local patch. sharedIpRequiresExemptionForBothOpponents failed before implementation. 8 focused tests passed. Three existing MatchStateContractTest methods require LF source. After LF normalization in the isolated copy, all 191 tests passed in clean verify. EARS passed, no domain changes. BUILD jar SHA256 4039fdb3ee3b2d2e150210b381d27b4ee21307b36aa314fb1660209cab6f6b04. Runtime verification separate.
+
+- [x] **TDD-046** - Wait for the configured arena world instead of using another one.
+  Tag: TDD
+  References: REQ-047; DuelService.loadArena, DuelService.arenaWorldLoaded, ArenaDefinition.isReady
+  Acceptance: duels stay closed until the arena world loads; the arena then uses that world without a reload; no other world is substituted.
+  Evidence: On the build server Multiverse-Core loaded the arena world after this plugin started, and duelists were sent to the default world. Red: docs/evidence/arena-world-load-red.log.
+  Validation: Java 25 clean verify passes. Automated players on Paper 26.3 reproduced the fault on fb596ba and passed on the fix, including a crash during a match.

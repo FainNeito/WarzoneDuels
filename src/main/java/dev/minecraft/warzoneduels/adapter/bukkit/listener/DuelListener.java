@@ -92,6 +92,11 @@ public final class DuelListener implements Listener {
         this.duelService = duelService;
     }
 
+    @EventHandler
+    public void onWorldLoad(org.bukkit.event.world.WorldLoadEvent event) {
+        duelService.arenaWorldLoaded(event.getWorld());
+    }
+
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
         if (blockWatcherAction(event.getPlayer())) {

@@ -24,7 +24,7 @@ public final class EnthusiaSpawnPort implements SpawnPort {
         if (fromPlugin != null) {
             return fromPlugin;
         }
-        if (configuredFallback != null) {
+        if (configuredFallback != null && configuredFallback.getWorld() != null) {
             return configuredFallback.clone();
         }
         if (Bukkit.getWorlds().isEmpty()) {

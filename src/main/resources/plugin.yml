@@ -1,8 +1,8 @@
 name: WarzoneDuels
 main: dev.minecraft.warzoneduels.WarzoneDuelsPlugin
-version: 1.0.6-build.1
+version: 1.0.6-build.2
 api-version: "26.2"
-softdepend: [Vault, EnthusiaTeleport, EnthusiaTags, NotBounties, CombatLogX, Plan, WorldGuard]
+softdepend: [Vault, EnthusiaTeleport, EnthusiaTags, NotBounties, CombatLogX, Plan, WorldGuard, Multiverse-Core]
 commands:
   duel:
     description: Death Duel commands and setup tools.

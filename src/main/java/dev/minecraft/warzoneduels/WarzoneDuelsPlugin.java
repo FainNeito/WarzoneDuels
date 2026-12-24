@@ -175,6 +175,11 @@ public class WarzoneDuelsPlugin extends JavaPlugin {
             }
         }
 
+        if (!activeDuelService.isArenaReady()) {
+            getLogger().warning("Arena world '" + getConfig().getString("arena.world", "world")
+                + "' is not loaded yet. Duels stay closed until it loads.");
+        }
+
         PluginCommand duelCommand = getCommand("duel");
         if (duelCommand != null) {
             DuelCommand command = new DuelCommand(activeDuelService, activeSpoilsService, activePartyService);

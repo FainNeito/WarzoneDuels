@@ -380,6 +380,13 @@ public final class DuelService {
         return arena;
     }
 
+    /** World managers may load the arena world after this plugin starts, so resolve the arena again when it appears. */
+    public void arenaWorldLoaded(World world) {
+        if (arena != null && world.getName().equalsIgnoreCase(arena.worldName())) {
+            arena = loadArena(plugin.getConfig());
+        }
+    }
+
     public boolean isArenaReady() {
         return arena != null && arena.isReady();
     }
@@ -2875,9 +2882,7 @@ public final class DuelService {
     private Location parseLocation(String worldName, String raw) {
         World world = Bukkit.getWorld(worldName);
         if (world == null) {
-            world = Bukkit.getWorlds().isEmpty() ? null : Bukkit.getWorlds().get(0);
-        }
-        if (world == null) {
+            // Never substitute another world: it would send duelists to these coordinates in the wrong place.
             return new Location(null, 0, 0, 0);
         }
         String[] parts = raw.split(",");
