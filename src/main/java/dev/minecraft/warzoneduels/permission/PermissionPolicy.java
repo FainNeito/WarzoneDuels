@@ -34,6 +34,7 @@ public final class PermissionPolicy {
     public static final String ADMIN_ARENA_SET_SPECTATOR = "warzoneduels.admin.arena.setspectator";
     public static final String ADMIN_ARENA_SET_EXIT = "warzoneduels.admin.arena.setexit";
     public static final String ADMIN_RECOVER_WATCHER = "warzoneduels.admin.recoverwatcher";
+    public static final String SAME_IP_EXEMPT = "warzoneduels.exempt.sameip";
     public static final String BYPASS_BUILD = "warzoneduels.admin.bypass.build";
     public static final String BYPASS_ARENA_ENTRY = "warzoneduels.admin.bypass.arena";
     public static final String BYPASS_COMBAT_ENTRY = "warzoneduels.admin.bypass.combat";

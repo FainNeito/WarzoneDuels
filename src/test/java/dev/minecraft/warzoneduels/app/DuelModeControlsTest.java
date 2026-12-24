@@ -52,10 +52,35 @@ class DuelModeControlsTest {
         assertTrue(guard.contains("messages.same-ip-blocked"));
     }
 
+    @Test
+    void sharedIpRequiresExemptionForBothOpponents() throws Exception {
+        DuelService service = service(new YamlConfiguration(), directory);
+        var solo = DuelService.class.getDeclaredMethod("sameIp", Player.class, Player.class);
+        var party = DuelService.class.getDeclaredMethod("hasOpposingSameIp", List.class, List.class);
+        solo.setAccessible(true);
+        party.setAccessible(true);
+        set(service, DuelService.class, "allowSameIp", false);
+        Player first = addressPlayer("192.0.2.1", true);
+        Player second = addressPlayer("192.0.2.1", true);
+        Player other = addressPlayer("192.0.2.1");
+        assertEquals(true, solo.invoke(service, first, other));
+        assertEquals(true, solo.invoke(service, other, first));
+        assertEquals(false, solo.invoke(service, first, second));
+        assertEquals(false, party.invoke(service, List.of(first), List.of(second)));
+        assertEquals(true, party.invoke(service, List.of(first), List.of(second, other)));
+    }
+
     private Player addressPlayer(String address) {
+        return addressPlayer(address, false);
+    }
+
+    private Player addressPlayer(String address, boolean exempt) {
         return (Player) Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class},
-            (proxy, method, args) -> method.getName().equals("getAddress") && address != null
-                ? new java.net.InetSocketAddress(address, 25565) : null);
+            (proxy, method, args) -> switch (method.getName()) {
+                case "getAddress" -> address == null ? null : new java.net.InetSocketAddress(address, 25565);
+                case "hasPermission" -> exempt && "warzoneduels.exempt.sameip".equals(args[0]);
+                default -> null;
+            });
     }
 
     @TempDir Path directory;

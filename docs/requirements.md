@@ -243,3 +243,7 @@ THE SYSTEM SHALL keep these records across restarts and SHALL leave existing sta
 ### REQ-045 - Safe arena map saves
 
 IF saving an arena map fails or is interrupted THEN THE SYSTEM SHALL keep the previously saved version of that map usable.
+
+### REQ-046 - Paired same-IP exemption
+
+WHEN two opposing players share an IP and same-IP protection is enabled THE SYSTEM SHALL block the pair unless both players have the duel IP exemption.
