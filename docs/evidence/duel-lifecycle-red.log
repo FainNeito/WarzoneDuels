@@ -1,0 +1,7 @@
+[ERROR] Tests run: 4, Failures: 3, Errors: 1, Skipped: 0, Time elapsed: 0.076 s <<< FAILURE! -- in dev.minecraft.warzoneduels.app.DuelLifecycleNotifierTest
+[ERROR]   DuelLifecycleNotifierTest.duelServiceReleasesOnEveryPathAndBeforePlayersLeave:60 Release comes before the exit teleport ==> expected: <true> but was: <false>
+[ERROR]   DuelLifecycleNotifierTest.normalMatchSharesOneIdAcrossAllPhases:35 expected: <[STARTED, ENDED, RELEASED]> but was: <[]>
+[ERROR]   DuelLifecycleNotifierTest.releaseIsSentOnceAndNeverWithoutAStart:47 expected: <[STARTED, RELEASED]> but was: <[]>
+[ERROR]   DuelLifecycleNotifierTest.aSecondMatchGetsItsOwnId:54 ? IndexOutOfBounds Index 0 out of bounds for length 0
+[ERROR] Tests run: 4, Failures: 3, Errors: 1, Skipped: 0
+[INFO] BUILD FAILURE

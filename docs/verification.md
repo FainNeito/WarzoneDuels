@@ -61,3 +61,5 @@ TDD-042 (REQ-044): Eight new tests failed first, then 178 Java tests passed on b
 TDD-043 (REQ-045): The failed-save test failed first (docs/evidence/map-save-red.log): the old map could no longer be read. After the change all Java tests pass on both pinned Paper APIs, with the Node tooling tests and EARS. Automated players also completed a 3v3 match, which confirmed the 3v3 counter left open in TDD-042.
 
 Combined winter arena, title and match-integrity branches: Java 25 clean verify passes 188 tests on both pinned Paper APIs, with the Node tooling tests and EARS. Automated player suites were not yet run on the combined build.
+
+TDD-048 (REQ-048): Four new tests failed first (docs/evidence/duel-lifecycle-red.log), then 199 Java tests passed on both pinned Paper APIs, with seven Node tooling tests and EARS. On disposable Paper 26.2 (build 135), automated players completed a 1v1 from request to map reset: started, ended (KILL) and released arrived in that order, and the release came before the arena reset. A duel resumed after a restart is not announced. Party duels through the real challenge flow were not run.

@@ -255,3 +255,9 @@ WHEN two opposing players share an IP and same-IP protection is enabled THE SYST
 WHILE the configured arena world is not loaded THE SYSTEM SHALL refuse new duels and SHALL NOT substitute another world for it.
 
 WHEN the configured arena world loads THE SYSTEM SHALL use that world for the arena without a manual reload.
+
+### REQ-048 - Match lifecycle for other plugins
+
+WHEN every participant has been placed in the prepared arena THE SYSTEM SHALL announce the match to other plugins with a unique match ID, its arena bounds and its participants.
+
+WHEN an announced match stops using the arena for any reason THE SYSTEM SHALL announce its release exactly once, before participants are moved out or the arena is reset.

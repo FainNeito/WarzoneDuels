@@ -428,3 +428,10 @@ The repository began SPEAR adoption with 14 passing tests. Initial team, party, 
   Acceptance: the held frame of the fight, victory and defeat titles has no separate sparks; every frame stays distinct; frame timing and sounds are unchanged.
   Evidence: In a live duel the victory confetti stopped in mid-air when the last frame was held. Red: docs/evidence/title-settle-red.log.
   Validation: Java 25 clean verify passes. Only the resource pack changed, so the plugin needs no update.
+
+- [x] **TDD-048** - Announce matches to other plugins.
+  Tag: TDD
+  References: REQ-048; DuelLifecycleEvent, DuelLifecycleNotifier, DuelService.startDuel, concludeDuel, finishConcludedDuel, disable
+  Acceptance: a match is announced once everyone is in place; its result and release carry the same match ID; the release is sent exactly once, before players leave and the arena resets, also when the plugin is disabled.
+  Evidence: other plugins could not tell when a match occupies the arena. Red: docs/evidence/duel-lifecycle-red.log.
+  Validation: See docs/verification.md, TDD-048.
