@@ -38,13 +38,78 @@ Existing servers keep their own `config.yml`, so copy the `maps.winter_arena` bl
 
 Only the pit switches with the map. The recolored walls, seats and island stay up for every map until the original build is restored, so keep the pre-paste backup. The pit-edge pillars do switch: older maps bring back stone pillars unless seasonal copies are saved.
 
-## 4. Check in game
+## 4. Add the pit region
+
+Do this on every server whose spawn region denies building, production included. Without it, players who are not operators cannot place blocks, light fires or use anchors in a duel. Operators bypass WorldGuard, so an operator test does not show the problem.
+
+The spawn region must cover the whole coliseum and deny building and explosions there. If it does not, protect the coliseum first. Then add one region over the pit only:
+
+```yaml
+duels_pit:
+  type: poly2d
+  min-y: 173
+  max-y: 254
+  priority: 20
+  flags:
+    build: allow
+    block-break: allow
+    block-place: allow
+    pvp: allow
+    use: allow
+    interact: allow
+    lighter: allow
+    tnt: allow
+    other-explosion: allow
+    respawn-anchors: allow
+    lava-flow: allow
+    water-flow: allow
+    vehicle-place: allow
+    vehicle-destroy: allow
+  owners: {}
+  members: {}
+  points:
+    - {x: -2490, z: -1471}
+    - {x: -2488, z: -1477}
+    - {x: -2484, z: -1483}
+    - {x: -2483, z: -1484}
+    - {x: -2477, z: -1488}
+    - {x: -2471, z: -1490}
+    - {x: -2461, z: -1490}
+    - {x: -2455, z: -1488}
+    - {x: -2449, z: -1484}
+    - {x: -2448, z: -1483}
+    - {x: -2444, z: -1477}
+    - {x: -2442, z: -1471}
+    - {x: -2442, z: -1461}
+    - {x: -2444, z: -1455}
+    - {x: -2448, z: -1449}
+    - {x: -2449, z: -1448}
+    - {x: -2455, z: -1444}
+    - {x: -2461, z: -1442}
+    - {x: -2471, z: -1442}
+    - {x: -2477, z: -1444}
+    - {x: -2483, z: -1448}
+    - {x: -2484, z: -1449}
+    - {x: -2488, z: -1455}
+    - {x: -2490, z: -1461}
+```
+
+These numbers are for a pit centered at X -2466, Z -1466 with its floor at Y 204. If the arena is somewhere else, move every point by the same X and Z distance as the center. Use the floor Y minus 31 for `min-y` and plus 50 for `max-y`. For the default arena (-141, -320, floor Y 171), add 2325 to each X and 1146 to each Z, and use Y 140 to 221.
+
+1. Back up `regions.yml` for the arena's world. The folder in `plugins/WorldGuard/worlds/` has the world's exact name, capitals included.
+2. List the regions that overlap the pit. `priority` must be higher than all of them. Check their denied flags too: add an `allow` for any other flag that duels need.
+3. Run `/rg save`, then add `duels_pit` under `regions:` in that file. Leave every other region alone.
+4. Run `/rg reload`. No restart is needed. Check it with `/rg info -w <world> duels_pit`.
+5. Keep WarzoneDuels running while the region is in place, because it is what limits building in the pit to duelists. If you remove or disable the plugin, remove this region first.
+6. Test with accounts that are not operators. In a duel: place blocks, light a fire, use an anchor and crystal, and hit each other at the pit edge. Outside a duel: building must fail in the pit, on the walls and in the stands.
+
+## 5. Check in game
 
 - The map menu shows all maps, and each opens the rules for the map you clicked.
 - Run Winter Arena, then each other map. The pit must return to Flat Arena after every match.
 - Run 1v1, 2v2 and 3v3 on Winter Arena. Expect one plate per side, a pair with a one-block floor gap, then the first plate with two slightly in front. Players should stand still on their plates through the countdown.
 
-## 5. Duel titles
+## 6. Duel titles
 
 Do these in order, or players see boxes instead of titles:
 
