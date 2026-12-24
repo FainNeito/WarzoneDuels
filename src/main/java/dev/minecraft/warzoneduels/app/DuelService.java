@@ -138,6 +138,7 @@ public final class DuelService {
 
     private ArenaDefinition arena;
     private DuelRequest pendingRequest;
+    private final DuelLifecycleNotifier lifecycle = new DuelLifecycleNotifier(event -> Bukkit.getPluginManager().callEvent(event));
     private volatile ActiveDuel activeDuel;
     private ActiveDuel preparingDuel;
     private QueuedDuelStart queuedDuelStart;
@@ -275,6 +276,7 @@ public final class DuelService {
     }
 
     public void disable(boolean serverStopping) {
+        lifecycle.released();
         hud.close();
         spectatorManager.disable(serverStopping ? "server-shutdown" : "plugin-disable");
         cancelRequestExpiryTask();
@@ -2256,6 +2258,8 @@ public final class DuelService {
             broadcast("messages.duel-start", "{p1}", teamLabel(firstTeam), "{p2}", teamLabel(secondTeam), "{wager}", wagerText);
             broadcastWatchPrompt(activeDuel.participants().stream().map(MatchParticipant::playerId).collect(java.util.stream.Collectors.toSet()));
             runtimeStateStore.queueActiveDuelSave(activeDuel, eliminatedParticipantIds, 1L);
+            lifecycle.started(arena.world(), org.bukkit.util.BoundingBox.of(arena.pos1().getBlock(), arena.pos2().getBlock()),
+                participants.stream().map(Player::getUniqueId).toList(), selectedMap.displayName());
             startCountdown(participants);
         }, message -> {
             if (preparingDuel == stagedDuel) {
@@ -2336,6 +2340,7 @@ public final class DuelService {
         }
         ActiveDuel finishedDuel = activeDuel;
         duelEnding = true;
+        lifecycle.ended(reason);
         cancelCountdownTask();
         cancelDuelTimeLimitTask();
         cancelDisconnectMonitorTask();
@@ -2402,6 +2407,7 @@ public final class DuelService {
         if (winner != null) {
             healAfterDuel(winner);
         }
+        lifecycle.released();
         finishedDuel.participants().forEach(participant -> finishParticipantExit(participant.playerId()));
 
         activeDuel = null;
