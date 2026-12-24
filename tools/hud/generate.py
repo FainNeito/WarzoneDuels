@@ -156,8 +156,9 @@ def fight(frame):
     heading(im, "FIGHT FOR GLORY", EMBER, (frame - 2) / 4, icons["combat"] if frame >= 3 else None,
             {3: 4, 4: 6, 5: 10}.get(frame, 8))
     if frame >= 8:
+        # Fewer embers every frame, and none in the last one because it is held on screen.
         rng = random.Random(frame)
-        for i in range(12):
+        for i in range(round(12 * (FRAMES - 1 - frame) / 7)):
             dot(im, rng.uniform(46, 194), rng.uniform(22, 66), 2, (EMBER, GOLD, RED)[i % 3])
     flash = {3: 1, 4: .7, 5: .35}.get(frame, 0)
     middle = WIDTH // 2
@@ -171,17 +172,22 @@ def fight(frame):
 
 
 def victory(frame):
-    """Letters stamp in one by one, the finished word flashes, then gold shines over falling confetti."""
+    """Letters stamp in one by one, the word flashes, then confetti falls, shrinks and burns out before the hold."""
     word = "VICTORY"
     im = Image.new("RGBA", (WIDTH, HEIGHT))
     done = frame - len(word)
     if done >= 0:
-        rng = random.Random(11)
+        rng, lives = random.Random(11), random.Random(12)
+        last = FRAMES - 1 - len(word)
         for i in range(56):
             x, speed, start = rng.uniform(14, 226), rng.uniform(3, 6), rng.uniform(-34, 26)
             y = start + speed * (done + 1)
-            if y >= 2:
-                dot(im, x + 3 * math.sin(done * .8 + i), y, 4 if i % 3 == 0 else 2, (GOLD, RED, CREAM, EMBER)[i % 4])
+            # Every piece is gone by the last frame, so nothing hangs still while the word is held.
+            remaining = lives.uniform(last - 3.5, last) - done
+            if y >= 2 and remaining > 0:
+                color = (GOLD, RED, CREAM, EMBER)[i % 4]
+                dot(im, x + 3 * math.sin(done * .8 + i), y, 4 if i % 3 == 0 and remaining > 1.5 else 2,
+                    mix(color, RED, .7 - remaining * .35))
     burst(im, done, 6, 26, 116, (GOLD, CREAM, EMBER), 5)
     heading(im, "DUEL WON", GOLD, (frame - 1) / 4, icons["war_victory"] if frame >= 2 else None,
             {2: 2, 3: 10}.get(frame, 8 - (frame % 4 == 0 and done > 0) * 2), 22)
@@ -234,7 +240,7 @@ def defeat(frame):
         for i in range(26):
             x, y = rng.uniform(40, 200), rng.uniform(36, 60)
             rise = rng.uniform(1.5, 4) * (cut - 1)
-            if y - rise > 4 and cut < rng.uniform(5, 12):
+            if y - rise > 4 and cut < rng.uniform(3, FRAMES - 2 - len(word)):
                 dot(im, x + 4 * math.sin(cut * .7 + i), y - rise, 2, (EMBER, RED, BLUSH, "#6B5750")[i % 4])
     heading(im, "DUEL LOST", BLUSH, (frame - 1) / 4, icons["war_defeat"] if frame >= 2 else None,
             {2: 2, 3: 10, 8: 10}.get(frame, 8), 14)

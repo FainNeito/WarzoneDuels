@@ -196,6 +196,8 @@ THE SYSTEM SHALL offer a namespaced bitmap animation pack and readable native ti
 
 WHEN a losing participant receives their defeat title THE SYSTEM SHALL play a descending bass phrase, including after respawn and with the native title fallback.
 
+WHILE the last frame of a fight, victory or defeat title is held THE SYSTEM SHALL show it without loose sparks or confetti.
+
 WHEN a duel title is presented THE SYSTEM SHALL play that cue's sounds on the same timeline as its frames, and SHALL stop both when another cue replaces it or the player leaves.
 
 ### REQ-038 - Seasonal arena maps
