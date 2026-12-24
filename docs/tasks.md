@@ -411,3 +411,6 @@ The repository began SPEAR adoption with 14 passing tests. Initial team, party, 
   Acceptance: repeated small steps cannot add up to leaving the starting block; a drifted player returns to it keeping their view; settling onto a slab still works.
   Evidence: Automated players drifted three blocks in ten seconds, because the guard compared with the previous position and tiny steps fire no move event.
   Validation: Red was a test compile failure (docs/evidence/countdown-hold-red.log). Java 25 clean verify passes on both pinned Paper APIs. Automated player rerun pending.
+
+- [x] **TDD-045** - Pairwise duel exemption (REQ-046). Evidence: DuelService.sameIp and hasOpposingSameIp, Player.hasPermission in DuelModeControlsTest, plugin.yml permission defaults.
+  Verification: fb596ba plus local patch. sharedIpRequiresExemptionForBothOpponents failed before implementation. 8 focused tests passed. Three existing MatchStateContractTest methods require LF source. After LF normalization in the isolated copy, all 191 tests passed in clean verify. EARS passed, no domain changes. BUILD jar SHA256 4039fdb3ee3b2d2e150210b381d27b4ee21307b36aa314fb1660209cab6f6b04. Runtime verification separate.

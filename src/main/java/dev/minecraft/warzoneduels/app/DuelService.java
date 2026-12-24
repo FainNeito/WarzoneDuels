@@ -3079,7 +3079,9 @@ public final class DuelService {
         if (aAddress == null || bAddress == null) {
             return false;
         }
-        return aAddress.getHostAddress().equalsIgnoreCase(bAddress.getHostAddress());
+        return aAddress.getHostAddress().equalsIgnoreCase(bAddress.getHostAddress())
+            && !(a.hasPermission(PermissionPolicy.SAME_IP_EXEMPT)
+                && b.hasPermission(PermissionPolicy.SAME_IP_EXEMPT));
     }
 
     private boolean isCobwebUtility(Material material) {

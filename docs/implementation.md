@@ -78,3 +78,7 @@ Use the approved ZoneTitles name and tag glyphs with EnthusiaPack combat, skull 
 ## Seasonal arena maps
 
 `MapMenuLayout` (domain) owns menu slots for both rendering and clicks, so a map cannot be drawn in one place and selected in another. The Winter Arena is an ordinary `maps:` entry with `available: false`; the existing snapshot promotion unlocks it once its file exists. The map is built in the world and captured with `/duel mapsave winter_arena`.
+
+## Paired exemption
+
+Check both opponents in the shared solo and team address guard. Keep the exemption outside admin grants and preserve missing-address and global opt-out behavior.

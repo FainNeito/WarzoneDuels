@@ -1,6 +1,6 @@
 name: WarzoneDuels
 main: dev.minecraft.warzoneduels.WarzoneDuelsPlugin
-version: 1.0.5
+version: 1.0.6-build.1
 api-version: "26.2"
 softdepend: [Vault, EnthusiaTeleport, EnthusiaTags, NotBounties, CombatLogX, Plan, WorldGuard]
 commands:
@@ -19,6 +19,9 @@ commands:
     description: View Death Duel stats.
     usage: /stats [player]
 permissions:
+  warzoneduels.exempt.sameip:
+    description: Allows shared-IP opponents only when both have this exemption.
+    default: false
   warzoneduels.command:
     description: Grants all ordinary WarzoneDuels command permissions.
     default: false
