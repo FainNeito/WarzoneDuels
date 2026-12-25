@@ -6,6 +6,7 @@ import dev.minecraft.warzoneduels.domain.ActiveDuel;
 import dev.minecraft.warzoneduels.domain.DuelEndReason;
 import dev.minecraft.warzoneduels.domain.DuelSettings;
 import dev.minecraft.warzoneduels.domain.MatchParticipant;
+import dev.minecraft.warzoneduels.domain.analytics.DuelGear;
 import dev.minecraft.warzoneduels.domain.analytics.DuelRecord;
 import dev.minecraft.warzoneduels.domain.analytics.DuelRecordParticipant;
 
@@ -76,11 +77,11 @@ public final class DuelAnalyticsService {
         }
     }
 
-    public void recordDuel(ActiveDuel duel, UUID winnerId, DuelEndReason reason) {
+    public void recordDuel(ActiveDuel duel, UUID winnerId, DuelEndReason reason, Map<UUID, DuelGear> startingGear) {
         if (duel == null) {
             return;
         }
-        DuelRecord record = buildRecord(duel, winnerId, reason);
+        DuelRecord record = buildRecord(duel, winnerId, reason, startingGear);
         try {
             writer.execute(() -> store.insert(record));
         } catch (RejectedExecutionException ex) {
@@ -166,7 +167,7 @@ public final class DuelAnalyticsService {
             .toList();
     }
 
-    private DuelRecord buildRecord(ActiveDuel duel, UUID winnerId, DuelEndReason reason) {
+    private DuelRecord buildRecord(ActiveDuel duel, UUID winnerId, DuelEndReason reason, Map<UUID, DuelGear> startingGear) {
         MatchParticipant participantOne = duel.participantOne();
         MatchParticipant participantTwo = duel.participantTwo();
         DuelSettings settings = duel.settings();
@@ -176,11 +177,11 @@ public final class DuelAnalyticsService {
         List<DuelRecordParticipant> participants = new ArrayList<>();
         for (MatchParticipant participant : duel.teamOne().participants()) {
             participants.add(new DuelRecordParticipant(participant.playerId(), participant.name(), 1,
-                winnerId != null && duel.teamOne().contains(winnerId)));
+                winnerId != null && duel.teamOne().contains(winnerId), startingGear.get(participant.playerId())));
         }
         for (MatchParticipant participant : duel.teamTwo().participants()) {
             participants.add(new DuelRecordParticipant(participant.playerId(), participant.name(), 2,
-                winnerId != null && duel.teamTwo().contains(winnerId)));
+                winnerId != null && duel.teamTwo().contains(winnerId), startingGear.get(participant.playerId())));
         }
 
         String reference = Long.toString(duel.startedAtEpochMs(), 36).toUpperCase(Locale.ROOT);

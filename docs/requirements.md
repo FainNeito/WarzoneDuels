@@ -261,3 +261,13 @@ WHEN the configured arena world loads THE SYSTEM SHALL use that world for the ar
 WHEN every participant has been placed in the prepared arena THE SYSTEM SHALL announce the match to other plugins with a unique match ID, its arena bounds and its participants.
 
 WHEN an announced match stops using the arena for any reason THE SYSTEM SHALL announce its release exactly once, before participants are moved out or the arena is reset.
+
+### REQ-049 - Gear worn into a duel
+
+WHEN a duel starts THE SYSTEM SHALL note the armor, trims, dyes, offhand item and main weapon each participant brought into it.
+
+WHEN a duel is recorded THE SYSTEM SHALL store that starting gear with each participant, and SHALL NOT store item names, lore, enchantments, container contents or the rest of the inventory.
+
+IF a duel resumes after a restart THEN THE SYSTEM SHALL take the starting gear from the saved pre-duel loadout.
+
+IF the starting gear is missing or unreadable THEN THE SYSTEM SHALL record the duel without it.

@@ -1,5 +1,6 @@
 package dev.minecraft.warzoneduels.app;
 
+import dev.minecraft.warzoneduels.adapter.bukkit.DuelGearReader;
 import dev.minecraft.warzoneduels.adapter.bukkit.chat.DuelChat;
 import dev.minecraft.warzoneduels.BlockKey;
 import dev.minecraft.warzoneduels.WarzoneDuelsPlugin;
@@ -34,6 +35,7 @@ import dev.minecraft.warzoneduels.domain.TeamMatchPolicy;
 import dev.minecraft.warzoneduels.domain.TeamSpoilsPolicy;
 import dev.minecraft.warzoneduels.domain.TeleportAllowanceReason;
 import dev.minecraft.warzoneduels.domain.TypedTeleportAllowance;
+import dev.minecraft.warzoneduels.domain.analytics.DuelGear;
 import dev.minecraft.warzoneduels.domain.stats.PlayerDuelStats;
 import dev.minecraft.warzoneduels.domain.terrain.ArenaMapOperationStatus;
 import dev.minecraft.warzoneduels.domain.terrain.FootprintBlock;
@@ -66,6 +68,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.net.InetAddress;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -121,6 +124,8 @@ public final class DuelService {
     private final Set<UUID> eliminatedParticipantIds = ConcurrentHashMap.newKeySet();
     /** Replaced per match, so a match resumed after a restart starts without evidence. */
     private MatchFeats matchFeats = new MatchFeats();
+    /** REQ-049: what each participant brought into the current match. */
+    private final Map<UUID, DuelGear> startingGear = new HashMap<>();
     private final Set<UUID> recoveryTeleportIds = ConcurrentHashMap.newKeySet();
     private final Set<UUID> activeParticipantIndex = ConcurrentHashMap.newKeySet();
     private final Map<UUID, LoadoutSnapshot> disconnectSnapshots = new ConcurrentHashMap<>();
@@ -2062,6 +2067,11 @@ public final class DuelService {
             return;
         }
         activeDuel = persistedRuntime.activeDuel();
+        startingGear.clear();
+        for (MatchParticipant participant : activeDuel.participants()) {
+            startingGear.put(participant.playerId(), DuelGearReader.read(
+                loadoutArchiveStore.loadLatestPreDuel(participant.playerId()), DuelGearReader.UNKNOWN_SLOT));
+        }
         eliminatedParticipantIds.clear();
         eliminatedParticipantIds.addAll(persistedRuntime.eliminatedParticipantIds());
         arenaMapService.prepareArenaForMatch(arena, activeDuel.settings());
@@ -2096,7 +2106,7 @@ public final class DuelService {
         recoveryTeleportIds.addAll(participantIds);
         runtimeStateStore.saveRecoveryTeleportIds(recoveryTeleportIds);
         refundWagerIfHeld();
-        duelAnalyticsService.recordDuel(finishedDuel, null, DuelEndReason.SERVER_RESTART);
+        duelAnalyticsService.recordDuel(finishedDuel, null, DuelEndReason.SERVER_RESTART, startingGear);
         for (UUID playerId : participantIds) {
             Player player = Bukkit.getPlayer(playerId);
             if (player != null && player.isOnline()) {
@@ -2237,6 +2247,7 @@ public final class DuelService {
             preparingDuel = null;
             activeDuel = stagedDuel;
             matchFeats = new MatchFeats();
+            startingGear.clear();
             duelEnding = false;
             queuedDuelStart = null;
             rebuildParticipantIndex();
@@ -2244,7 +2255,10 @@ public final class DuelService {
             arenaMapService.prepareArenaForMatch(arena, activeDuel.settings());
             for (Player participant : participants) {
                 clearExternalCombatState(participant);
-                loadoutArchiveStore.saveLatestPreDuel(participant, loadoutArchiveStore.capture(participant));
+                LoadoutSnapshot loadout = loadoutArchiveStore.capture(participant);
+                loadoutArchiveStore.saveLatestPreDuel(participant, loadout);
+                startingGear.put(participant.getUniqueId(),
+                    DuelGearReader.read(loadout, participant.getInventory().getHeldItemSlot()));
                 prepareCombatant(participant);
                 teleportToAssignedSpawn(participant);
             }
@@ -2366,7 +2380,7 @@ public final class DuelService {
                 hud.result(recipient, resultTeam.contains(participant.playerId()), finishedDuel.teamOne().size() > 1);
             }
         }
-        duelAnalyticsService.recordDuel(finishedDuel, winnerId, reason);
+        duelAnalyticsService.recordDuel(finishedDuel, winnerId, reason, startingGear);
         boolean normalResult = reason == DuelEndReason.KILL || reason == DuelEndReason.DRAW
             || reason == DuelEndReason.DISCONNECT_TIMEOUT;
         if (normalResult && cooldownService.recordCompletion(rosterIds(finishedDuel.teamOne()), rosterIds(finishedDuel.teamTwo()))) {

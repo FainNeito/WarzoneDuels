@@ -166,7 +166,7 @@ class DuelAnalyticsTransactionTest {
     }
 
     // Keep the test on the real store/schema without booting a Paper server.
-    private DuelAnalyticsStore store(Connection connection) throws Exception {
+    static DuelAnalyticsStore store(Connection connection) throws Exception {
         Field unsafeField = Unsafe.class.getDeclaredField("theUnsafe");
         unsafeField.setAccessible(true);
         Unsafe unsafe = (Unsafe) unsafeField.get(null);
