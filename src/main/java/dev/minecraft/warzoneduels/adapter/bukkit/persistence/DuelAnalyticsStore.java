@@ -3,6 +3,7 @@ package dev.minecraft.warzoneduels.adapter.bukkit.persistence;
 import dev.minecraft.warzoneduels.WarzoneDuelsPlugin;
 import dev.minecraft.warzoneduels.domain.DuelEndReason;
 import dev.minecraft.warzoneduels.domain.DuelMatchType;
+import dev.minecraft.warzoneduels.domain.analytics.DuelGear;
 import dev.minecraft.warzoneduels.domain.analytics.DuelRecord;
 import dev.minecraft.warzoneduels.domain.analytics.DuelRecordParticipant;
 
@@ -407,6 +408,7 @@ public final class DuelAnalyticsStore {
                     FOREIGN KEY (duel_reference) REFERENCES duel_records(reference) ON DELETE CASCADE
                 )
                 """);
+            statement.executeUpdate("ALTER TABLE duel_record_participants ADD COLUMN IF NOT EXISTS gear VARCHAR(2048)");
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_duel_records_ended_at ON duel_records (ended_at)");
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_duel_records_player_one ON duel_records (player_one_id)");
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_duel_records_player_two ON duel_records (player_two_id)");
@@ -474,8 +476,8 @@ public final class DuelAnalyticsStore {
         }
         try (PreparedStatement statement = connection.prepareStatement("""
             INSERT INTO duel_record_participants (
-                duel_reference, player_id, player_name, team_index, winner
-            ) VALUES (?, ?, ?, ?, ?)
+                duel_reference, player_id, player_name, team_index, winner, gear
+            ) VALUES (?, ?, ?, ?, ?, ?)
             """)) {
             for (DuelRecordParticipant participant : record.participants()) {
                 statement.setString(1, record.reference());
@@ -483,6 +485,7 @@ public final class DuelAnalyticsStore {
                 statement.setString(3, participant.playerName());
                 statement.setInt(4, participant.teamIndex());
                 statement.setBoolean(5, participant.winner());
+                statement.setString(6, participant.gear() == null ? null : participant.gear().encode());
                 statement.addBatch();
             }
             statement.executeBatch();
@@ -492,7 +495,7 @@ public final class DuelAnalyticsStore {
     private List<DuelRecordParticipant> readParticipants(String reference) throws SQLException {
         List<DuelRecordParticipant> participants = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement("""
-            SELECT player_id, player_name, team_index, winner
+            SELECT player_id, player_name, team_index, winner, gear
             FROM duel_record_participants
             WHERE duel_reference = ?
             ORDER BY team_index, player_name
@@ -504,7 +507,8 @@ public final class DuelAnalyticsStore {
                         fromString(resultSet.getString("player_id")),
                         resultSet.getString("player_name"),
                         resultSet.getInt("team_index"),
-                        resultSet.getBoolean("winner")
+                        resultSet.getBoolean("winner"),
+                        DuelGear.decode(resultSet.getString("gear"))
                     ));
                 }
             }

@@ -86,3 +86,7 @@ Check both opponents in the shared solo and team address guard. Keep the exempti
 ## Late arena world
 
 World managers such as Multiverse can load the arena world after this plugin starts. `DuelService.loadArena` leaves positions without a world until then, `ArenaDefinition.isReady` keeps duels closed, and `WorldLoadEvent` resolves the arena again. Multiverse-Core is a soft dependency so it normally starts first.
+
+## Starting gear
+
+`DuelGear` (domain, framework-free) holds item keys only and stores itself as one short text value in the nullable `duel_record_participants.gear` column, which is added to existing databases on start. `DuelGearReader` (adapter) reads it from the same `LoadoutSnapshot` that is archived before the match, before `prepareCombatant` changes the player. The main weapon is the held one, or the first weapon on the hotbar when the player held something else. A match resumed after a restart reads the archived loadout, where the held slot is unknown. No website feed exposes this yet.

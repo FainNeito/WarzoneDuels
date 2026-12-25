@@ -435,3 +435,10 @@ The repository began SPEAR adoption with 14 passing tests. Initial team, party, 
   Acceptance: a match is announced once everyone is in place; its result and release carry the same match ID; the release is sent exactly once, before players leave and the arena resets, also when the plugin is disabled.
   Evidence: other plugins could not tell when a match occupies the arena. Red: docs/evidence/duel-lifecycle-red.log.
   Validation: See docs/verification.md, TDD-048.
+
+- [x] **TDD-049** - Keep the gear each player brought into a duel.
+  Tag: TDD
+  References: REQ-049; DuelGear, DuelGearReader, DuelAnalyticsStore, DuelService.startDuel, DuelService.recoverActiveDuelIfNeeded
+  Acceptance: armor, trims, dyes, offhand and main weapon at the start of the match are stored per participant; older matches stay readable and have none; damaged gear never hides a match or stops a duel.
+  Evidence: the match record held only names, team and result, so the website could not show what players wore. Red: docs/evidence/duel-start-gear-red.log.
+  Validation: See docs/verification.md, TDD-049.

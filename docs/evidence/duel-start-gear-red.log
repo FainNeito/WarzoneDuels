@@ -1,0 +1,15 @@
+[ERROR] Tests run: 3, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.108 s <<< FAILURE! -- in dev.minecraft.warzoneduels.app.DuelGearWiringTest
+[ERROR] Tests run: 3, Failures: 1, Errors: 2, Skipped: 0, Time elapsed: 0.411 s <<< FAILURE! -- in dev.minecraft.warzoneduels.adapter.bukkit.persistence.DuelGearHistoryTest
+[ERROR] Tests run: 5, Failures: 4, Errors: 0, Skipped: 0, Time elapsed: 0.012 s <<< FAILURE! -- in dev.minecraft.warzoneduels.domain.analytics.DuelGearTest
+[ERROR]   DuelGearHistoryTest.gearIsStoredPerPlayer:29 expected: <DuelGear[head=null, chest=Piece[item=netherite_chestplate, trimPattern=silence, trimMaterial=redstone, dye=null, asset=null], legs=null, feet=null, mainHand=netherite_sword, offHand=shield]> but was: <null>
+[ERROR]   DuelGearWiringTest.aResumedMatchUsesTheSavedLoadout:26 expected: <true> but was: <false>
+[ERROR]   DuelGearWiringTest.everyRecordedMatchCarriesTheGear:31 expected: <3> but was: <1>
+[ERROR]   DuelGearWiringTest.gearIsReadBeforeThePlayerIsPrepared:19 expected: <true> but was: <false>
+[ERROR]   DuelGearTest.emptySlotsStayEmpty:24 expected: <DuelGear[head=null, chest=null, legs=null, feet=null, mainHand=null, offHand=null]> but was: <null>
+[ERROR]   DuelGearTest.everyDetailSurvivesStorage:18 expected: <DuelGear[head=Piece[item=golden_helmet, trimPattern=null, trimMaterial=null, dye=null, asset=enthusia:crown_of_sorrow], chest=Piece[item=netherite_chestplate, trimPattern=wayfinder, trimMaterial=gold, dye=null, asset=null], legs=Piece[item=leather_leggings, trimPattern=coast, trimMaterial=amethyst, dye=660510, asset=null], feet=null, mainHand=netherite_sword, offHand=totem_of_undying]> but was: <null>
+[ERROR]   DuelGearTest.theMainWeaponIsTheHeldOneOrTheFirstOnTheHotbar:45 expected: <netherite_sword> but was: <null>
+[ERROR]   DuelGearTest.valuesThatAreNotItemKeysAreLeftOut:38 expected: <Piece[item=iron_boots, trimPattern=null, trimMaterial=null, dye=null, asset=null]> but was: <Piece[item=iron_boots, trimPattern=x|y, trimMaterial=gold, dye=33554431, asset=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]>
+[ERROR]   DuelGearHistoryTest.damagedGearDoesNotHideTheMatch:57 ? JdbcSQLSyntaxError Column "GEAR" not found; SQL statement:
+[ERROR]   DuelGearHistoryTest.historyFromBeforeGearIsKeptAndHasNone:40 ? JdbcSQLSyntaxError Column "GEAR" not found; SQL statement:
+[ERROR] Tests run: 11, Failures: 8, Errors: 2, Skipped: 0
+[INFO] BUILD FAILURE
