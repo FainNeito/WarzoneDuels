@@ -442,3 +442,10 @@ The repository began SPEAR adoption with 14 passing tests. Initial team, party, 
   Acceptance: armor, trims, dyes, offhand and main weapon at the start of the match are stored per participant; older matches stay readable and have none; damaged gear never hides a match or stops a duel.
   Evidence: the match record held only names, team and result, so the website could not show what players wore. Red: docs/evidence/duel-start-gear-red.log.
   Validation: See docs/verification.md, TDD-049.
+
+- [x] **TDD-050** - List each item of a saved loadout once.
+  Tag: TDD
+  References: REQ-010; SpoilsService.toItemList, LoadoutArchiveStore.capture
+  Acceptance: spoils made from a saved loadout hold every carried item exactly once.
+  Evidence: the saved contents already include the armor and offhand slots. The failing run is held privately.
+  Validation: See docs/verification.md, TDD-050.
