@@ -270,21 +270,13 @@ public final class SpoilsService {
         cleanupTask = Bukkit.getScheduler().runTaskTimer(plugin, this::cleanupExpiredEntries, cleanupIntervalTicks, cleanupIntervalTicks);
     }
 
-    private List<ItemStack> toItemList(LoadoutSnapshot snapshot) {
+    /** The contents already include the armor and offhand slots. Air is dropped when the entry is created. */
+    static List<ItemStack> toItemList(LoadoutSnapshot snapshot) {
         List<ItemStack> items = new ArrayList<>();
         for (ItemStack item : snapshot.contents()) {
-            if (item != null && !item.getType().isAir()) {
-                items.add(item.clone());
+            if (item != null) {
+                items.add(item);
             }
-        }
-        for (ItemStack item : snapshot.armor()) {
-            if (item != null && !item.getType().isAir()) {
-                items.add(item.clone());
-            }
-        }
-        ItemStack offHand = snapshot.offHand();
-        if (offHand != null && !offHand.getType().isAir()) {
-            items.add(offHand.clone());
         }
         return items;
     }
